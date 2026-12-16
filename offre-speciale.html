@@ -171,6 +171,14 @@
                 font-size: 0.83rem;
                 white-space: nowrap;
             }
+
+            .navbar .nav-cart {
+                gap: 0.55rem;
+            }
+
+            .navbar .nav-cart .cart-count {
+                left: 20px;
+            }
         }
 
         /* Unified Tablet & Mobile Navbar Dropdown anchored cleanly to sticky navbar */
@@ -187,6 +195,11 @@
                 max-height: calc(100vh - 82px);
                 max-height: calc(100dvh - 82px);
                 overflow-y: auto;
+            }
+
+            .navbar .nav-links .nav-cart .cart-count {
+                position: static;
+                flex-shrink: 0;
             }
         }
 
@@ -296,10 +309,10 @@
             justify-content: center;
             align-items: center;
             flex-wrap: wrap;
-            gap: 0.9rem;
+            gap: 0.7rem;
             margin: 1.75rem auto 2.25rem;
-            max-width: 960px;
-            font-size: 0.92rem;
+            max-width: 1120px;
+            font-size: 0.88rem;
             color: #334155;
             font-weight: 700;
         }
@@ -310,11 +323,12 @@
             justify-content: center;
             gap: 6px;
             background: #ffffff;
-            padding: 8px 16px;
+            padding: 8px 14px;
             border-radius: 9999px;
             border: 1px solid var(--gray-border);
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
             text-align: center;
+            white-space: nowrap;
         }
 
         /* Order Box Container - THE HEART OF THE PAGE */
@@ -920,6 +934,7 @@
             .lp-trust-item-ar {
                 width: 100%;
                 padding: 9px 14px;
+                white-space: normal;
             }
         }
 
