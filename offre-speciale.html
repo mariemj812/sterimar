@@ -100,6 +100,18 @@
             --font-ar: 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
         }
 
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-x: clip;
+            -webkit-text-size-adjust: 100%;
+            scroll-behavior: smooth;
+        }
+
         body {
             font-family: var(--font-ar);
             direction: rtl;
@@ -109,6 +121,102 @@
             margin: 0;
             padding: 0;
             line-height: 1.6;
+            overflow-x: clip;
+        }
+
+        /* Standard Site Navbar & Footer Isolation from RTL Body */
+        .navbar,
+        .footer {
+            direction: ltr;
+            text-align: left;
+            font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+        }
+
+        /* Sticky navbar so top announcement bar & hero are never covered */
+        .navbar {
+            position: sticky !important;
+            top: 0 !important;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.96);
+        }
+
+        .nav-mobile-actions {
+            display: none;
+            align-items: center;
+            gap: 2px;
+        }
+
+        /* Prevent desktop menu wrapping on intermediate tablet-landscape / 13" screens (993px - 1180px) */
+        @media (min-width: 993px) and (max-width: 1180px) {
+            .navbar .nav-container {
+                padding: 0 1rem;
+            }
+
+            .navbar .logo-img {
+                height: 40px;
+            }
+
+            .navbar .logo-slogan {
+                font-size: 0.8rem;
+            }
+
+            .navbar .nav-links {
+                gap: 0.15rem;
+            }
+
+            .navbar .nav-link {
+                padding: 0.45rem 0.6rem;
+                font-size: 0.83rem;
+                white-space: nowrap;
+            }
+        }
+
+        /* Unified Tablet & Mobile Navbar Dropdown anchored cleanly to sticky navbar */
+        @media (max-width: 992px) {
+            .nav-mobile-actions {
+                display: inline-flex;
+            }
+
+            .navbar .nav-links {
+                position: absolute !important;
+                top: 100% !important;
+                left: 0;
+                right: 0;
+                max-height: calc(100vh - 82px);
+                max-height: calc(100dvh - 82px);
+                overflow-y: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .footer .footer-grid,
+            .footer .footer-brand {
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .navbar .nav-container {
+                height: 74px;
+                padding: 0 0.65rem;
+            }
+
+            .navbar .logo-img {
+                height: 38px;
+            }
+
+            .navbar .logo-slogan {
+                font-size: 0.68rem;
+            }
+
+            .navbar .mobile-header-account,
+            .navbar .mobile-header-cart,
+            .navbar .nav-toggle {
+                width: 38px;
+                height: 38px;
+            }
         }
 
         /* Top Urgency Bar */
@@ -117,9 +225,10 @@
             color: #ffffff;
             font-size: 0.95rem;
             font-weight: 700;
-            padding: 0.75rem 1rem;
+            padding: 0.7rem 1rem;
             text-align: center;
             box-shadow: 0 2px 8px rgba(0, 119, 182, 0.2);
+            line-height: 1.5;
         }
 
         .top-bar-ar strong {
@@ -127,65 +236,9 @@
             text-decoration: underline;
         }
 
-        /* Clean Dedicated Landing Header (Distraction-Free) */
-        .lp-header {
-            background: #ffffff;
-            border-bottom: 1px solid var(--gray-border);
-            padding: 0.85rem 1.25rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-        }
-
-        .lp-header-container {
-            max-width: 1140px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .lp-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-        }
-
-        .lp-logo img {
-            height: 48px;
-            width: auto;
-        }
-
-        .lp-header-badges {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: #334155;
-        }
-
-        .lp-badge-pill {
-            background: #F0FDF4;
-            color: #166534;
-            border: 1px solid #BBF7D0;
-            padding: 5px 12px;
-            border-radius: 9999px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        @media (max-width: 640px) {
-            .lp-header-badges .phone-badge {
-                display: none;
-            }
-        }
-
         .lp-container {
-            max-width: 1080px;
+            width: 100%;
+            max-width: 1140px;
             margin: 0 auto;
             padding: 0 1.25rem;
         }
@@ -193,31 +246,34 @@
         /* Hero Section */
         .lp-hero-ar {
             background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 100%);
-            padding: 2.5rem 0 1.5rem;
+            padding: clamp(1.75rem, 4vw, 2.75rem) 0 clamp(1rem, 2.5vw, 1.5rem);
             text-align: center;
         }
 
         .lp-hero-badge {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
             gap: 6px;
             background: #FEF2F2;
             color: #DC2626;
             border: 1px solid #FECACA;
             padding: 0.4rem 1.1rem;
             border-radius: 9999px;
-            font-size: 0.9rem;
+            font-size: clamp(0.8rem, 2.2vw, 0.92rem);
             font-weight: 800;
-            margin-bottom: 1.25rem;
+            margin-bottom: 1.15rem;
             box-shadow: 0 2px 6px rgba(220, 38, 38, 0.1);
+            max-width: 100%;
         }
 
         .lp-hero-title-ar {
-            font-size: clamp(1.8rem, 4.5vw, 2.65rem);
+            font-size: clamp(1.55rem, 4.2vw, 2.65rem);
             font-weight: 900;
             color: #0F172A;
-            line-height: 1.35;
-            margin: 0 auto 1rem;
+            line-height: 1.38;
+            margin: 0 auto 0.9rem;
             max-width: 900px;
         }
 
@@ -227,20 +283,22 @@
         }
 
         .lp-hero-subtitle-ar {
-            font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+            font-size: clamp(0.98rem, 2.2vw, 1.22rem);
             color: #475569;
             max-width: 760px;
-            margin: 0 auto 1.75rem;
-            line-height: 1.6;
+            margin: 0 auto 1rem;
+            line-height: 1.65;
         }
 
+        /* Reassurance Trust Badges */
         .lp-trust-bar-ar {
             display: flex;
             justify-content: center;
             align-items: center;
             flex-wrap: wrap;
-            gap: 1.25rem;
-            margin-bottom: 2rem;
+            gap: 0.9rem;
+            margin: 1.75rem auto 2.25rem;
+            max-width: 960px;
             font-size: 0.92rem;
             color: #334155;
             font-weight: 700;
@@ -249,12 +307,14 @@
         .lp-trust-item-ar {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
             background: #ffffff;
-            padding: 6px 14px;
+            padding: 8px 16px;
             border-radius: 9999px;
             border: 1px solid var(--gray-border);
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+            text-align: center;
         }
 
         /* Order Box Container - THE HEART OF THE PAGE */
@@ -262,17 +322,18 @@
             background: #ffffff;
             border: 2.5px solid var(--primary);
             border-radius: 24px;
-            padding: clamp(1.5rem, 4vw, 2.5rem);
+            padding: clamp(1.25rem, 3.8vw, 2.5rem);
             box-shadow: 0 20px 45px -10px rgba(0, 119, 182, 0.18);
-            margin: 1.5rem auto 3rem;
-            max-width: 820px;
+            margin: 0.75rem auto 2rem;
+            max-width: 840px;
+            width: 100%;
         }
 
         .order-title-box {
             text-align: center;
-            margin-bottom: 1.75rem;
+            margin-bottom: 1.5rem;
             border-bottom: 2px dashed #E2E8F0;
-            padding-bottom: 1.25rem;
+            padding-bottom: 1.15rem;
         }
 
         .order-badge-step {
@@ -287,34 +348,37 @@
         }
 
         .order-title-box h2 {
-            font-size: clamp(1.4rem, 3.5vw, 1.95rem);
+            font-size: clamp(1.3rem, 3.5vw, 1.95rem);
             font-weight: 900;
             color: #0F172A;
-            margin: 0.2rem 0;
+            margin: 0.2rem 0 0.35rem;
+            line-height: 1.35;
         }
 
         .order-title-box p {
-            font-size: 1rem;
+            font-size: clamp(0.9rem, 2.2vw, 1rem);
             color: #64748B;
             margin: 0;
         }
 
         /* Pack Selector Radio Cards (Click to Select) */
         .section-label {
-            font-size: 1.1rem;
+            font-size: clamp(1rem, 2.5vw, 1.12rem);
             font-weight: 800;
             color: #0F172A;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.95rem;
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 8px;
+            line-height: 1.45;
         }
 
         .pack-cards-list {
             display: flex;
             flex-direction: column;
-            gap: 1rem;
-            margin-bottom: 2rem;
+            gap: 1.05rem;
+            margin-bottom: 1.85rem;
         }
 
         .pack-select-card {
@@ -326,9 +390,10 @@
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
-            transition: all 0.2s ease;
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
             position: relative;
             background: #ffffff;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .pack-select-card:hover {
@@ -345,6 +410,7 @@
 
         .pack-select-card.popular-pack {
             border-color: #EA580C;
+            margin-top: 0.35rem;
         }
 
         .pack-select-card.popular-pack.active {
@@ -355,21 +421,30 @@
 
         .card-top-tag {
             position: absolute;
-            top: -11px;
-            left: 20px;
+            top: -12px;
+            left: 18px;
             background: linear-gradient(135deg, #EA580C, #C2410C);
             color: #ffffff;
-            font-size: 0.75rem;
+            font-size: 0.76rem;
             font-weight: 800;
-            padding: 2px 10px;
+            padding: 2px 12px;
             border-radius: 9999px;
             box-shadow: 0 2px 6px rgba(234, 88, 12, 0.3);
+            white-space: nowrap;
+            z-index: 2;
         }
 
         .card-left-info {
             display: flex;
             align-items: center;
             gap: 14px;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .card-pack-titles {
+            min-width: 0;
+            flex: 1 1 auto;
         }
 
         .card-pack-thumb {
@@ -399,34 +474,15 @@
         .card-pack-thumb img {
             max-width: 100%;
             max-height: 100%;
+            width: auto;
+            height: auto;
             object-fit: contain;
             filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.1));
             transition: transform 0.2s ease;
         }
 
         .pack-select-card:hover .card-pack-thumb img {
-            transform: scale(1.08);
-        }
-
-        @media (max-width: 520px) {
-            .card-pack-thumb {
-                width: 75px;
-                height: 75px;
-                border-radius: 12px;
-                padding: 3px;
-            }
-
-            .card-left-info {
-                gap: 10px;
-            }
-
-            .card-pack-titles h3 {
-                font-size: 1rem;
-            }
-
-            .card-pack-titles p {
-                font-size: 0.8rem;
-            }
+            transform: scale(1.06);
         }
 
         .card-radio-circle {
@@ -468,16 +524,18 @@
         }
 
         .card-pack-titles h3 {
-            font-size: 1.15rem;
+            font-size: 1.14rem;
             font-weight: 800;
             color: #0F172A;
-            margin: 0 0 3px 0;
+            margin: 0 0 4px 0;
+            line-height: 1.35;
         }
 
         .card-pack-titles p {
             font-size: 0.88rem;
             color: #64748B;
             margin: 0;
+            line-height: 1.5;
         }
 
         .card-pack-pricing {
@@ -490,6 +548,8 @@
             font-weight: 900;
             color: var(--primary);
             display: block;
+            line-height: 1.2;
+            white-space: nowrap;
         }
 
         .pack-select-card.popular-pack .card-price-current {
@@ -501,6 +561,7 @@
             color: #94A3B8;
             text-decoration: line-through;
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .card-discount-tag {
@@ -508,10 +569,11 @@
             font-weight: 800;
             color: #059669;
             background: #ECFDF5;
-            padding: 2px 7px;
+            padding: 3px 8px;
             border-radius: 6px;
             display: inline-block;
-            margin-top: 2px;
+            margin-top: 4px;
+            white-space: nowrap;
         }
 
         /* Customer Form Inputs */
@@ -522,16 +584,11 @@
             margin-bottom: 1.25rem;
         }
 
-        @media (max-width: 640px) {
-            .form-grid-ar {
-                grid-template-columns: 1fr;
-            }
-        }
-
         .form-group-ar {
             display: flex;
             flex-direction: column;
             gap: 6px;
+            min-width: 0;
         }
 
         .form-group-ar.full-width {
@@ -546,13 +603,14 @@
 
         .form-input-ar {
             width: 100%;
-            padding: 0.95rem 1.15rem;
+            min-height: 50px;
+            padding: 0.85rem 1.1rem;
             border: 2px solid #CBD5E1;
             border-radius: 12px;
-            font-size: 1rem;
+            font-size: 16px;
             font-family: inherit;
             color: #0F172A;
-            transition: all 0.2s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
             box-sizing: border-box;
             background: #ffffff;
         }
@@ -568,14 +626,16 @@
             background: #F8FAFC;
             border: 1.5px solid var(--gray-border);
             border-radius: 16px;
-            padding: 1.25rem 1.5rem;
-            margin: 1.5rem 0;
+            padding: 1.2rem 1.4rem;
+            margin: 1.4rem 0;
         }
 
         .summary-line {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.4rem 0.75rem;
             font-size: 1rem;
             color: #475569;
             margin-bottom: 0.6rem;
@@ -587,48 +647,59 @@
             padding-top: 0.85rem;
             margin-top: 0.85rem;
             margin-bottom: 0;
-            font-size: 1.35rem;
+            align-items: center;
+            font-size: clamp(1.08rem, 2.8vw, 1.35rem);
             font-weight: 900;
             color: #0F172A;
         }
 
         .total-amount-ar {
             color: #0284C7;
-            font-size: 1.6rem;
+            font-size: clamp(1.35rem, 3.6vw, 1.65rem);
             font-weight: 900;
+            white-space: nowrap;
         }
 
-        /* THE SINGLE CTA BUTTON (NO MULTI-CLICKS!) */
+        /* THE SINGLE CTA BUTTON */
         .btn-order-single {
             width: 100%;
+            min-height: 58px;
             background: linear-gradient(135deg, #10B981 0%, #059669 100%);
             color: #ffffff;
             border: none;
-            padding: 1.35rem 1.5rem;
+            padding: 1.15rem 1.25rem;
             border-radius: 16px;
-            font-size: clamp(1.2rem, 3vw, 1.45rem);
+            font-size: clamp(1.08rem, 3vw, 1.42rem);
             font-weight: 900;
             font-family: inherit;
+            line-height: 1.35;
+            text-align: center;
             cursor: pointer;
-            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.38);
             transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             margin-top: 1rem;
             animation: pulseCTA 2.4s infinite;
+            -webkit-tap-highlight-color: transparent;
         }
 
         @keyframes pulseCTA {
-
             0%,
             100% {
                 transform: scale(1);
             }
 
             50% {
-                transform: scale(1.02);
+                transform: scale(1.015);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .btn-order-single {
+                animation: none;
             }
         }
 
@@ -647,45 +718,93 @@
             justify-content: center;
             align-items: center;
             flex-wrap: wrap;
-            gap: 1.25rem;
-            margin-top: 1.25rem;
+            gap: 0.65rem 1.25rem;
+            margin-top: 1.15rem;
             font-size: 0.88rem;
             color: #64748B;
             font-weight: 700;
+            text-align: center;
         }
 
         /* Success Screen */
         .order-success-screen-ar {
             display: none;
             text-align: center;
-            padding: 2.5rem 1.5rem;
+            padding: clamp(1.25rem, 4vw, 2.5rem) clamp(0.5rem, 3vw, 1.5rem);
+        }
+
+        .order-success-title-ar {
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            font-weight: 900;
+            color: #0F172A;
+            margin: 0 0 0.5rem;
+            line-height: 1.35;
+        }
+
+        .order-success-card-ar {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: clamp(1rem, 3vw, 1.5rem);
+            max-width: 480px;
+            margin: 0 auto 1.5rem;
+            text-align: right;
+        }
+
+        .order-success-total-ar {
+            font-size: clamp(1.08rem, 3vw, 1.3rem);
+            font-weight: 900;
+            color: #059669;
+            margin-top: 0.8rem;
+            border-top: 1px dashed #CBD5E1;
+            padding-top: 0.6rem;
         }
 
         .success-circle-ar {
-            width: 84px;
-            height: 84px;
+            width: 78px;
+            height: 78px;
             border-radius: 50%;
             background: #ECFDF5;
             color: #059669;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 1.5rem;
-            font-size: 2.8rem;
+            margin: 0 auto 1.25rem;
+            font-size: 2.5rem;
             border: 3px solid #A7F3D0;
         }
 
-        /* Why Stérimar Section */
+        /* Why Stérimar Section (4 Pillars) */
         .lp-features-ar {
-            padding: 3rem 0;
+            padding: clamp(2.25rem, 5vw, 3.5rem) 0;
             background: #ffffff;
             border-top: 1px solid var(--gray-border);
         }
 
+        .lp-section-head-ar {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .lp-section-head-ar h3 {
+            font-size: clamp(1.4rem, 3.4vw, 1.9rem);
+            font-weight: 900;
+            color: #0F172A;
+            margin: 0 0 0.45rem;
+            line-height: 1.35;
+        }
+
+        .lp-section-head-ar p {
+            color: #64748B;
+            font-size: clamp(0.95rem, 2vw, 1.05rem);
+            margin: 0;
+        }
+
         .features-grid-ar {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1.25rem;
             margin-top: 2rem;
         }
 
@@ -693,7 +812,7 @@
             background: #F8FAFC;
             border: 1px solid var(--gray-border);
             border-radius: 16px;
-            padding: 1.5rem;
+            padding: 1.5rem 1.25rem;
             text-align: center;
         }
 
@@ -704,41 +823,41 @@
         }
 
         .feature-item-ar h4 {
-            font-size: 1.15rem;
+            font-size: 1.12rem;
             font-weight: 800;
             color: #0F172A;
-            margin-bottom: 0.5rem;
+            margin: 0 0 0.5rem;
         }
 
         .feature-item-ar p {
             font-size: 0.92rem;
             color: #64748B;
             margin: 0;
-            line-height: 1.5;
+            line-height: 1.55;
         }
 
-        /* Customer Testimonials in Arabic */
+        /* Customer Testimonials in Arabic (3 Reviews) */
         .lp-reviews-ar {
-            padding: 3rem 0 4rem;
+            padding: clamp(2.25rem, 5vw, 3.5rem) 0 clamp(2.75rem, 6vw, 4.25rem);
             background: #F8FAFC;
         }
 
         .reviews-header-ar {
             text-align: center;
-            margin-bottom: 2.25rem;
+            margin-bottom: 2rem;
         }
 
         .reviews-header-ar h3 {
-            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-size: clamp(1.4rem, 3.4vw, 2rem);
             font-weight: 900;
             color: #0F172A;
-            margin-bottom: 0.35rem;
+            margin: 0 0 0.35rem;
         }
 
         .reviews-grid-ar {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.35rem;
         }
 
         .review-card-ar {
@@ -747,6 +866,8 @@
             border-radius: 18px;
             padding: 1.5rem;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
         }
 
         .review-stars-ar {
@@ -758,8 +879,9 @@
         .review-quote-ar {
             font-size: 0.95rem;
             color: #334155;
-            line-height: 1.6;
-            margin-bottom: 1rem;
+            line-height: 1.65;
+            margin: 0 0 1rem;
+            flex: 1 1 auto;
         }
 
         .review-author-ar {
@@ -774,19 +896,230 @@
             font-weight: 700;
         }
 
-        /* Footer */
-        .footer-ar {
-            background: #0F172A;
-            color: #94A3B8;
-            padding: 2.5rem 0 2rem;
-            text-align: center;
-            font-size: 0.9rem;
+        /* =========================================================
+           MULTI-DEVICE RESPONSIVE BREAKPOINTS (TABLET, PHABLET, MOBILE)
+           ========================================================= */
+
+        /* Tablets & Small Laptops (<= 1024px): 2x2 Pillars Grid & 2x2 Trust Badges */
+        @media (max-width: 1024px) {
+            .features-grid-ar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1.15rem;
+            }
         }
 
-        .footer-ar a {
-            color: #38BDF8;
-            text-decoration: none;
-            margin: 0 8px;
+        /* Tablets Portrait (601px - 960px): Symmetrical 2x2 Trust Pills & Balanced Reviews */
+        @media (max-width: 960px) {
+            .lp-trust-bar-ar {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.75rem;
+                max-width: 680px;
+            }
+
+            .lp-trust-item-ar {
+                width: 100%;
+                padding: 9px 14px;
+            }
+        }
+
+        @media (min-width: 641px) and (max-width: 920px) {
+            .reviews-grid-ar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .review-card-ar:nth-child(3) {
+                grid-column: 1 / -1;
+                max-width: 520px;
+                width: 100%;
+                margin: 0 auto;
+            }
+        }
+
+        /* Large Smartphones & Phablets (<= 640px) */
+        @media (max-width: 640px) {
+            .top-bar-ar {
+                font-size: 0.82rem;
+                padding: 0.55rem 0.75rem;
+            }
+
+            .lp-container {
+                padding: 0 0.9rem;
+            }
+
+            .order-wrapper {
+                border-radius: 18px;
+                border-width: 2px;
+                padding: 1.25rem 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .form-grid-ar {
+                grid-template-columns: 1fr;
+                gap: 0.9rem;
+            }
+
+            /* Stack Pack Card into 2 clean zones so Arabic title & description never get crushed */
+            .pack-select-card {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+                padding: 1.15rem 0.95rem 0.9rem;
+            }
+
+            .card-top-tag {
+                top: -11px;
+                left: 14px;
+                font-size: 0.72rem;
+                padding: 2px 10px;
+            }
+
+            .card-left-info {
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .card-radio-circle {
+                margin-top: 6px;
+                width: 22px;
+                height: 22px;
+            }
+
+            .card-pack-thumb {
+                width: 78px;
+                height: 78px;
+                border-radius: 12px;
+                padding: 4px;
+            }
+
+            .card-pack-titles h3 {
+                font-size: 1.04rem;
+            }
+
+            .card-pack-titles p {
+                font-size: 0.84rem;
+            }
+
+            .card-pack-pricing {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                padding-top: 0.65rem;
+                border-top: 1px dashed #E2E8F0;
+                text-align: right;
+            }
+
+            .pack-select-card.active .card-pack-pricing {
+                border-top-color: #BAE6FD;
+            }
+
+            .pack-select-card.popular-pack.active .card-pack-pricing {
+                border-top-color: #FED7AA;
+            }
+
+            .card-price-group-inline {
+                display: inline-flex;
+                align-items: baseline;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .card-price-current {
+                display: inline-block;
+                font-size: 1.32rem;
+            }
+
+            .card-price-old {
+                font-size: 0.88rem;
+            }
+
+            .card-discount-tag {
+                margin-top: 0;
+            }
+
+            .summary-box-ar {
+                padding: 1rem 1.05rem;
+                margin: 1.15rem 0;
+            }
+
+            .summary-line {
+                font-size: 0.93rem;
+            }
+
+            .reviews-grid-ar {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .review-card-ar {
+                padding: 1.25rem;
+            }
+        }
+
+        /* Standard & Compact Smartphones (<= 540px) */
+        @media (max-width: 540px) {
+            .lp-trust-bar-ar {
+                grid-template-columns: 1fr;
+                gap: 0.6rem;
+                margin: 1.25rem auto 1.75rem;
+            }
+
+            .lp-trust-item-ar {
+                font-size: 0.88rem;
+                padding: 9px 14px;
+            }
+
+            .features-grid-ar {
+                grid-template-columns: 1fr;
+                gap: 0.95rem;
+                margin-top: 1.5rem;
+            }
+
+            .feature-item-ar {
+                padding: 1.25rem 1.1rem;
+            }
+
+            .order-security-notes {
+                flex-direction: column;
+                gap: 0.45rem;
+                font-size: 0.84rem;
+            }
+        }
+
+        /* Ultra-Compact Phones (320px - 370px, e.g. iPhone SE / Fold) */
+        @media (max-width: 370px) {
+            .lp-container {
+                padding: 0 0.65rem;
+            }
+
+            .order-wrapper {
+                padding: 1rem 0.75rem;
+                border-radius: 14px;
+            }
+
+            .pack-select-card {
+                padding: 1rem 0.75rem 0.8rem;
+            }
+
+            .card-pack-thumb {
+                width: 64px;
+                height: 64px;
+            }
+
+            .card-pack-titles h3 {
+                font-size: 0.96rem;
+            }
+
+            .card-price-current {
+                font-size: 1.2rem;
+            }
+
+            .btn-order-single {
+                padding: 1rem 0.85rem;
+                font-size: 1.02rem;
+            }
         }
     </style>
 </head>
@@ -827,8 +1160,25 @@
                         <path d="m1 1 4 0 2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
                     </svg><span class="cart-count" id="cart-count">0</span> Panier</a>
             </div>
-            <button class="nav-toggle" id="nav-toggle" aria-label="Menu de navigation" aria-controls="nav-links"
-                aria-expanded="false"><span></span><span></span><span></span></button>
+            <div class="nav-mobile-actions">
+                <a href="/creation-compte/" class="mobile-header-account" id="mobile-header-account" aria-label="Mon compte">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                </a>
+                <a href="/panier/" class="mobile-header-cart" id="mobile-header-cart" aria-label="Panier">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1" />
+                        <circle cx="20" cy="21" r="1" />
+                        <path d="m1 1 4 0 2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                    </svg>
+                    <span class="cart-count mobile-cart-badge" id="mobile-cart-count">0</span>
+                </a>
+                <button class="nav-toggle" id="nav-toggle" aria-label="Menu de navigation" aria-controls="nav-links"
+                    aria-expanded="false"><span></span><span></span><span></span></button>
+            </div>
         </div>
     </nav>
 
@@ -883,8 +1233,10 @@
                                 </div>
                             </div>
                             <div class="card-pack-pricing">
-                                <span class="card-price-current">43,20 د.ت</span>
-                                <span class="card-price-old">64,50 د.ت</span>
+                                <div class="card-price-group-inline">
+                                    <span class="card-price-current">43,20 د.ت</span>
+                                    <span class="card-price-old">64,50 د.ت</span>
+                                </div>
                                 <div><span class="card-discount-tag">وفر 21,30 د.ت (-33%)</span></div>
                             </div>
                         </div>
@@ -906,8 +1258,10 @@
                                 </div>
                             </div>
                             <div class="card-pack-pricing">
-                                <span class="card-price-current">28,80 د.ت</span>
-                                <span class="card-price-old">43,00 د.ت</span>
+                                <div class="card-price-group-inline">
+                                    <span class="card-price-current">28,80 د.ت</span>
+                                    <span class="card-price-old">43,00 د.ت</span>
+                                </div>
                                 <div><span class="card-discount-tag">وفر 14,20 د.ت (-33%)</span></div>
                             </div>
                         </div>
@@ -929,8 +1283,10 @@
                                 </div>
                             </div>
                             <div class="card-pack-pricing">
-                                <span class="card-price-current">99,00 د.ت</span>
-                                <span class="card-price-old">150,50 د.ت</span>
+                                <div class="card-price-group-inline">
+                                    <span class="card-price-current">99,00 د.ت</span>
+                                    <span class="card-price-old">150,50 د.ت</span>
+                                </div>
                                 <div><span class="card-discount-tag" style="background:#FEF3C7; color:#B45309;">توصيل
                                         مجاني هدية 🚚</span></div>
                             </div>
@@ -956,8 +1312,8 @@
 
                             <div class="form-group-ar">
                                 <label class="form-label-ar" for="cust-phone">رقم الهاتف (8 أرقام) *</label>
-                                <input type="tel" id="cust-phone" class="form-input-ar" placeholder="مثال : 98 123 456"
-                                    maxlength="14" required autocomplete="tel">
+                                <input type="tel" inputmode="tel" id="cust-phone" class="form-input-ar"
+                                    placeholder="مثال : 98 123 456" maxlength="14" required autocomplete="tel">
                             </div>
 
                             <div class="form-group-ar full-width">
@@ -1004,26 +1360,24 @@
                 <!-- Success Screen (Shown After Submit) -->
                 <div class="order-success-screen-ar" id="order-success-view">
                     <div class="success-circle-ar">✓</div>
-                    <h2 style="font-size:2rem; font-weight:900; color:#0F172A; margin-bottom:0.5rem;">
+                    <h2 class="order-success-title-ar">
                         شكراً لثقتكم! تم تسجيل طلبكم بنجاح
                     </h2>
-                    <p style="color:#475569; font-size:1.1rem; margin-bottom:1.5rem;">
+                    <p style="color:#475569; font-size:1.05rem; margin-bottom:1.35rem;">
                         رقم طلبكم هو : <strong id="success-order-num" style="color:#0077B6;">#</strong>
                     </p>
-                    <div
-                        style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:16px; padding:1.5rem; max-width:480px; margin:0 auto 1.5rem; text-align:right;">
-                        <div style="font-weight:800; color:#0F172A; font-size:1.15rem; margin-bottom:0.6rem;"
+                    <div class="order-success-card-ar">
+                        <div style="font-weight:800; color:#0F172A; font-size:1.12rem; margin-bottom:0.6rem;"
                             id="success-pack-name">باقة الشتاء الهادئ</div>
                         <div style="font-size:0.95rem; color:#475569; margin-bottom:0.4rem;">الحريف : <strong
                                 id="success-cust-name">-</strong></div>
                         <div style="font-size:0.95rem; color:#475569; margin-bottom:0.4rem;">رقم الهاتف : <strong
                                 id="success-cust-phone">-</strong></div>
-                        <div
-                            style="font-size:1.3rem; font-weight:900; color:#059669; margin-top:0.8rem; border-top:1px dashed #CBD5E1; padding-top:0.6rem;">
+                        <div class="order-success-total-ar">
                             المجموع للدفع عند الاستلام : <span id="success-total-val">-</span>
                         </div>
                     </div>
-                    <p style="color:#64748B; font-size:1rem; margin-bottom:1.75rem;">
+                    <p style="color:#64748B; font-size:0.98rem; margin-bottom:1.5rem;">
                         سيتصل بكم فريق خدمة الحرفاء هاتفياً خلال الساعات القادمة لتأكيد موعد تسليم الطرد.
                     </p>
                     <a href="/"
@@ -1035,7 +1389,7 @@
             </div>
 
             <!-- Badges de réassurance sous le bloc formulaire -->
-            <div class="lp-trust-bar-ar" style="margin-top: 2rem; margin-bottom: 2rem;">
+            <div class="lp-trust-bar-ar">
                 <span class="lp-trust-item-ar">⭐ <strong>4.9/5</strong> (+1500 عائلة تونسية)</span>
                 <span class="lp-trust-item-ar">🩺 موصى به من أطباء الأطفال</span>
                 <span class="lp-trust-item-ar">🚚 توصيل سريع 24-48 ساعة</span>
@@ -1046,11 +1400,9 @@
         <!-- 5. Why Choose Stérimar (4 Pillars) -->
         <section class="lp-features-ar">
             <div class="lp-container">
-                <div style="text-align: center; max-width: 700px; margin: 0 auto;">
-                    <h3 style="font-size: 1.8rem; font-weight: 900; color: #0F172A; margin-bottom: 0.5rem;">لماذا تختار
-                        عائلات تونس ستيريمار™ ؟</h3>
-                    <p style="color: #64748B; font-size: 1.05rem;">أكثر من 50 سنة من الخبرة الطبية في العناية وصحة الأنف
-                        لجميع أفراد العائلة.</p>
+                <div class="lp-section-head-ar">
+                    <h3>لماذا تختار عائلات تونس ستيريمار™ ؟</h3>
+                    <p>أكثر من 50 سنة من الخبرة الطبية في العناية وصحة الأنف لجميع أفراد العائلة.</p>
                 </div>
 
                 <div class="features-grid-ar">
@@ -1180,24 +1532,46 @@
 
     <!-- Logic Script -->
     <script>
-        // Mobile navigation toggle
+        // Mobile navigation toggle + outside click & Escape close
+        var navbar = document.getElementById('navbar');
         var navToggle = document.getElementById('nav-toggle');
         var navLinks = document.getElementById('nav-links');
+        function closeMobileNav() {
+            if (!navToggle || !navLinks) return;
+            navToggle.setAttribute('aria-expanded', 'false');
+            navToggle.classList.remove('active');
+            navLinks.classList.remove('active');
+        }
         if (navToggle && navLinks) {
-            navToggle.addEventListener('click', function () {
-                var expanded = navToggle.getAttribute('aria-expanded') === 'true';
-                navToggle.setAttribute('aria-expanded', !expanded);
-                navToggle.classList.toggle('active');
-                navLinks.classList.toggle('active');
+            navToggle.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                var isOpen = navLinks.classList.toggle('active');
+                navToggle.classList.toggle('active', isOpen);
+                navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+            navLinks.querySelectorAll('.nav-link').forEach(function (lnk) {
+                lnk.addEventListener('click', closeMobileNav);
+            });
+            document.addEventListener('click', function (ev) {
+                if (navLinks.classList.contains('active') && navbar && !navbar.contains(ev.target)) {
+                    closeMobileNav();
+                }
+            });
+            document.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Escape' && navLinks.classList.contains('active')) {
+                    closeMobileNav();
+                }
             });
         }
 
-        // Sync cart count badge
+        // Sync cart count badge (desktop + mobile)
         try {
             var cartData = JSON.parse(localStorage.getItem('sterimar_cart') || '[]');
             var totalCount = cartData.reduce(function (sum, item) { return sum + (item.quantity || 1); }, 0);
             var badge = document.getElementById('cart-count');
+            var mobileBadge = document.getElementById('mobile-cart-count');
             if (badge) badge.textContent = totalCount;
+            if (mobileBadge) mobileBadge.textContent = totalCount;
         } catch (e) { }
         function setRadioPack(packId, price, shipping, packName) {
             document.querySelectorAll('.pack-select-card').forEach(function (c) {
