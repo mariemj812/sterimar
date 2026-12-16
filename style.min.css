@@ -19,3 +19,7 @@ Text Domain: sterimar
 .productSwiper:not(.swiper-initialized) .swiper-wrapper{display:flex;overflow:hidden}
 .productSwiper:not(.swiper-initialized) .swiper-slide{flex:0 0 100%;width:100%;max-width:100%}
 .productSwiper:not(.swiper-initialized) .swiper-slide:not(:first-child){display:none!important}
+
+/* responsive-nav-8items */
+@media (min-width:993px) and (max-width:1180px){.nav-container{padding:0 1rem}.logo-svg,.logo-img{height:40px}.logo-slogan{font-size:.8rem}.nav-links{gap:.15rem}.nav-link{padding:.45rem .6rem;font-size:.83rem;white-space:nowrap}.nav-cart{gap:.55rem}.nav-cart .cart-count{left:20px}}
+@media (max-width:992px){.nav-links{max-height:calc(100vh - 82px);max-height:calc(100dvh - 82px);overflow-y:auto}.nav-links .nav-cart .cart-count{position:static;flex-shrink:0}}

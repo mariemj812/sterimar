@@ -277,6 +277,7 @@ if (isset($_POST['sterimar_wc_checkout']) || isset($_GET['sterimar_wc_checkout']
 }
 
 $theme_uri = untrailingslashit(get_template_directory_uri());
+$theme_uri = str_replace('://sterimar.shop/', '://www.sterimar.shop/', $theme_uri);
 $theme_dir = get_template_directory();
 
 // Enable output compression (GZIP) if supported by client and not already started
@@ -518,11 +519,11 @@ $html = preg_replace('/href=["\'](style(?:\.min)?\.css[^"\']*)["\']/i', 'href="'
 // 2.1 Rewrite Swiper CSS to local theme copy with 1-year cache
 $html = preg_replace('/href=["\'](?:https?:\/\/cdn\.jsdelivr\.net\/npm\/swiper@[^\/]+\/swiper-bundle\.min\.css|swiper-bundle(?:\.min)?\.css[^"\']*)["\']/i', 'href="' . $theme_uri . '/swiper-bundle.min.css?v=11"', $html);
 
-// 3. Rewrite relative JS files: src="app.js..." -> src="THEME_URI/app.js..."
-$html = preg_replace('/src=["\'](app(?:\.min)?\.js[^"\']*)["\']/i', 'src="' . $theme_uri . '/$1"', $html);
+// 3. Rewrite relative JS files: src="app.js..." -> src="THEME_URI/app.js..." (exclude from LiteSpeed JS Delay so mobile menu & cart work immediately)
+$html = preg_replace('/src=["\'](app(?:\.min)?\.js[^"\']*)["\']/i', 'data-no-optimize="1" src="' . $theme_uri . '/$1"', $html);
 
 // 3.1 Rewrite Swiper JS to local theme copy with 1-year cache
-$html = preg_replace('/src=["\'](?:https?:\/\/cdn\.jsdelivr\.net\/npm\/swiper@[^\/]+\/swiper-bundle\.min\.js|swiper-bundle(?:\.min)?\.js[^"\']*)["\']/i', 'src="' . $theme_uri . '/swiper-bundle.min.js?v=11"', $html);
+$html = preg_replace('/src=["\'](?:https?:\/\/cdn\.jsdelivr\.net\/npm\/swiper@[^\/]+\/swiper-bundle\.min\.js|swiper-bundle(?:\.min)?\.js[^"\']*)["\']/i', 'data-no-optimize="1" src="' . $theme_uri . '/swiper-bundle.min.js?v=11"', $html);
 
 // Inject WordPress standard hooks (required by Google Site Kit, Analytics, Tag Manager, SEO plugins)
 wp_dequeue_script('sterimar-app');

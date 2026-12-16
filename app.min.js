@@ -1017,7 +1017,8 @@ function initNavbar() {
     }, { passive: true });
     
     // Mobile toggle
-    if (navToggle && navLinks) {
+    if (navToggle && navLinks && !navToggle.dataset.navBound) {
+        navToggle.dataset.navBound = '1';
         navToggle.addEventListener('click', (e) => {
             e.stopPropagation();
             const isOpen = navLinks.classList.toggle('active');
@@ -2042,9 +2043,11 @@ function showAuthToast(title, msg, type = 'success') {
 }
 
 // ==========================================
-// INITIALIZATION
+// INITIALIZATION (runs immediately if DOM already ready under LiteSpeed Delay-JS)
 // ==========================================
-document.addEventListener('DOMContentLoaded', () => {
+const bootSterimarApp = () => {
+    if (window.__STERIMAR_BOOTED__) return;
+    window.__STERIMAR_BOOTED__ = true;
     updateCartCount();
     initNavbar();
     updateNavAccount();
@@ -2210,7 +2213,13 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     });
-});
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootSterimarApp);
+} else {
+    bootSterimarApp();
+}
 
 // Expose critical functions to window for inline onclick attributes
 window.products = products;
