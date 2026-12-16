@@ -8,6 +8,9 @@ scratch/
 
 # Scripts de déploiement locaux & tests
 deploy-*.bat
+deploy-*.ps1
+*.py
+.htaccess
 test500.php
 preview_exclude.txt
 
