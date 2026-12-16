@@ -24,14 +24,17 @@ jobs:
           echo "Theme files ready for deployment:"
           ls -la
 
-      - name: Deploy to OVH WordPress via FTP
+      - name: Deploy to Hostinger WordPress via FTP
+        if: ${{ env.HAS_FTP_PASSWORD == 'true' }}
+        env:
+          HAS_FTP_PASSWORD: ${{ secrets.FTP_PASSWORD != '' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER || 'ftp.cluster129.hosting.ovh.net' }}
-          username: ${{ secrets.FTP_USERNAME || 'sterimq' }}
-          password: ${{ secrets.FTP_PASSWORD || 'FTP123sterimar' }}
+          server: ${{ secrets.FTP_SERVER || '147.93.88.196' }}
+          username: ${{ secrets.FTP_USERNAME || 'u527769684.sterimar.shop' }}
+          password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./
-          server-dir: ${{ secrets.FTP_REMOTE_PATH || '/www/wp-content/themes/sterimar/' }}
+          server-dir: ${{ secrets.FTP_REMOTE_PATH || '/public_html/wp-content/themes/sterimar/' }}
           dangerous-clean-slate: false
           exclude: |
             **/.git*
