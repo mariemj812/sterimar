@@ -1708,6 +1708,18 @@ function sterimar_sync_agent_htaccess_rules() {
     if ( ! defined( 'ABSPATH' ) ) {
         return;
     }
+
+    // Also keep root /public_html/llms.txt in sync with our rich Stérimar Tunisie llms.txt
+    $theme_llms = get_template_directory() . '/llms.txt';
+    $root_llms  = ABSPATH . 'llms.txt';
+    if ( file_exists( $theme_llms ) && ( ! file_exists( $root_llms ) || is_writable( $root_llms ) ) && is_writable( ABSPATH ) ) {
+        $desired_llms = @file_get_contents( $theme_llms );
+        $current_llms = file_exists( $root_llms ) ? @file_get_contents( $root_llms ) : '';
+        if ( is_string( $desired_llms ) && $desired_llms !== '' && $desired_llms !== $current_llms ) {
+            @file_put_contents( $root_llms, $desired_llms, LOCK_EX );
+        }
+    }
+
     $htaccess_file = ABSPATH . '.htaccess';
     if ( ! file_exists( $htaccess_file ) || ! is_writable( $htaccess_file ) ) {
         return;
@@ -1721,13 +1733,15 @@ function sterimar_sync_agent_htaccess_rules() {
     $rule_block   = $marker_begin . "\n"
         . "<IfModule mod_rewrite.c>\n"
         . "RewriteEngine On\n"
+        . "RewriteCond %{HTTP_HOST} ^sterimar\\.shop$ [NC]\n"
+        . "RewriteRule ^(.*)$ https://www.sterimar.shop/$1 [R=301,L]\n"
         . "RewriteCond %{HTTP_ACCEPT} text/x?-?markdown [NC]\n"
         . "RewriteRule .* - [E=Cache-Control:no-cache]\n"
         . "</IfModule>\n"
         . $marker_end . "\n\n";
 
     if ( strpos( $current, $marker_begin ) !== false ) {
-        if ( get_option( 'sterimar_agent_htaccess_ver' ) === '2' ) {
+        if ( get_option( 'sterimar_agent_htaccess_ver' ) === '3' ) {
             return;
         }
         $updated = preg_replace(
@@ -1743,7 +1757,7 @@ function sterimar_sync_agent_htaccess_rules() {
     if ( is_string( $updated ) && $updated !== $current ) {
         @file_put_contents( $htaccess_file, $updated, LOCK_EX );
     }
-    update_option( 'sterimar_agent_htaccess_ver', '2', true );
+    update_option( 'sterimar_agent_htaccess_ver', '3', true );
 }
 add_action( 'init', 'sterimar_sync_agent_htaccess_rules', 1 );
 

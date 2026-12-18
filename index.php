@@ -563,6 +563,10 @@ $wp_head_output = preg_replace('/<script[^>]*type=["\']speculationrules["\'][^>]
 $wp_footer_output = preg_replace('/<script[^>]*type=["\']speculationrules["\'][^>]*>.*?<\/script>/is', '', $wp_footer_output);
 $html = preg_replace('/<script[^>]*type=["\']speculationrules["\'][^>]*>.*?<\/script>/is', '', $html);
 
+// Normalize any apex sterimar.shop plugin/cache asset URLs to www.sterimar.shop to avoid extra DNS/TLS connection chains
+$wp_head_output = str_replace('://sterimar.shop/', '://www.sterimar.shop/', $wp_head_output);
+$wp_footer_output = str_replace('://sterimar.shop/', '://www.sterimar.shop/', $wp_footer_output);
+
 // Defer any remaining third-party scripts so they never block HTML parsing or initial render
 $wp_head_output = preg_replace('/<script(?![^>]*(?:defer|async))([^>]*src=[^>]+)>/i', '<script defer$1>', $wp_head_output);
 $wp_footer_output = preg_replace('/<script(?![^>]*(?:defer|async))([^>]*src=[^>]+)>/i', '<script defer$1>', $wp_footer_output);
