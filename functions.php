@@ -1623,6 +1623,23 @@ add_filter( 'woocommerce_product_get_short_description', function( $desc ) {
 // Disable AIOSEO's incomplete default JSON-LD schema so our complete Organization/OnlineStore/Offer @graph is authoritative
 add_filter( 'aioseo_schema_disable', '__return_true', 9999 );
 
+// Disable LiteSpeed Cache "Guest Mode" forced JS window.location.reload(true) (guest.vary.php) which aborts headless browser & WebMCP agent renders, while keeping standard LiteSpeed page caching active
+add_filter( 'litespeed_conf_guest', '__return_false', 9999 );
+add_action( 'init', function() {
+    if ( function_exists( 'do_action' ) ) {
+        do_action( 'litespeed_conf_force', 'guest', false );
+    }
+    if ( get_option( 'litespeed.conf.guest' ) ) {
+        update_option( 'litespeed.conf.guest', 0 );
+    }
+}, 1 );
+add_filter( 'litespeed_buffer_after', function( $content ) {
+    if ( is_string( $content ) && strpos( $content, 'guest.vary.php' ) !== false ) {
+        $content = preg_replace( '/<script[^>]*>[^<]*guest\.vary\.php.*?<\/script>/is', '', $content );
+    }
+    return $content;
+}, 9999 );
+
 // Prevent WordPress from guessing/301-redirecting 404 URLs or redirecting static template aliases
 add_filter( 'do_redirect_guess_404_permalink', '__return_false', 9999 );
 add_filter( 'redirect_canonical', function( $redirect_url, $requested_url ) {

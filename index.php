@@ -567,8 +567,8 @@ $html = preg_replace('/<script[^>]*type=["\']speculationrules["\'][^>]*>.*?<\/sc
 $wp_head_output = preg_replace('/<script(?![^>]*(?:defer|async))([^>]*src=[^>]+)>/i', '<script defer$1>', $wp_head_output);
 $wp_footer_output = preg_replace('/<script(?![^>]*(?:defer|async))([^>]*src=[^>]+)>/i', '<script defer$1>', $wp_footer_output);
 
-// Inject window.STERIMAR_THEME_URI and wp_head before </head>
-$injected_head = '<script>window.STERIMAR_THEME_URI = "' . esc_js($theme_uri) . '";</script>' . "\n" . $wp_head_output;
+// Inject window.STERIMAR_THEME_URI, LiteSpeed headless reload guard, and wp_head before </head>
+$injected_head = '<script data-no-optimize="1">try{sessionStorage.setItem("litespeed_reloaded","1");}catch(e){}window.STERIMAR_THEME_URI = "' . esc_js($theme_uri) . '";</script>' . "\n" . $wp_head_output;
 if (stripos($html, '</head>') !== false) {
     $html = str_ireplace('</head>', $injected_head . '</head>', $html);
 } else {

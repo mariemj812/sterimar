@@ -288,6 +288,154 @@
     <link rel="ard" type="application/json" href="https://www.sterimar.shop/.well-known/ard.json" title="Agentic Resource Discovery">
     <link rel="ai-catalog" type="application/json" href="https://www.sterimar.shop/.well-known/ai-catalog.json" title="AI Capability Manifest">
 
+    <!-- WebMCP In-Browser Agent Tools (W3C navigator.modelContext.registerTool) & Headless Render Guard -->
+    <script data-no-optimize="1">
+    (function () {
+        try { sessionStorage.setItem('litespeed_reloaded', '1'); } catch (e) {}
+
+        var FALLBACK_CATALOG = [
+            { id: 0, slug: "produit-hygiene-du-nez", name: "Stérimar Hygiène du Nez (100ml)", category: "hygiene", price: 16.00, currency: "TND", inStock: true, url: "https://www.sterimar.shop/produit-hygiene-du-nez/" },
+            { id: 1, slug: "produit-nez-sujet-aux-rhumes", name: "Stérimar Nez sujet aux Rhumes (100ml)", category: "rhume", price: 16.00, currency: "TND", inStock: true, url: "https://www.sterimar.shop/produit-nez-sujet-aux-rhumes/" },
+            { id: 2, slug: "produit-nez-bouche", name: "Stérimar Nez Bouché (100ml)", category: "rhume", price: 16.00, currency: "TND", inStock: true, url: "https://www.sterimar.shop/produit-nez-bouche/" },
+            { id: 3, slug: "produit-nez-allergique", name: "Stérimar Nez Allergique (100ml)", category: "allergie", price: 16.00, currency: "TND", inStock: true, url: "https://www.sterimar.shop/produit-nez-allergique/" },
+            { id: 4, slug: "produit-hygiene-du-nez-bebe", name: "Stérimar Hygiène du Nez Bébé (100ml)", category: "bebe", price: 16.00, currency: "TND", inStock: true, url: "https://www.sterimar.shop/produit-hygiene-du-nez-bebe/" },
+            { id: 5, slug: "produit-nez-bouche-bebe", name: "Stérimar Nez Bouché Bébé (100ml)", category: "bebe", price: 16.00, currency: "TND", inStock: true, url: "https://www.sterimar.shop/produit-nez-bouche-bebe/" },
+            { id: 7, slug: "produit-pack-famille", name: "Pack Famille Stérimar (Adulte + Bébé)", category: "packs", price: 28.80, currency: "TND", inStock: true, url: "https://www.sterimar.shop/produit-pack-famille/" },
+            { id: 8, slug: "produit-pack-hiver-serein", name: "Pack Hiver Serein Stérimar (Trio 3-en-1)", category: "packs", price: 43.20, currency: "TND", inStock: true, url: "https://www.sterimar.shop/produit-pack-hiver-serein/" },
+            { id: 9, slug: "offre-speciale", name: "Pack Ultime 7 Sprays Stérimar (Livraison Gratuite)", category: "packs", price: 99.00, currency: "TND", inStock: true, url: "https://www.sterimar.shop/offre-speciale/" }
+        ];
+
+        function buildTools() {
+            return [
+                {
+                    name: "search_products",
+                    description: "Rechercher les sprays nasaux et packs Stérimar disponibles en Tunisie par catégorie (hygiene, rhume, allergie, bebe, packs) ou mot-clé et obtenir leurs prix en TND.",
+                    inputSchema: {
+                        type: "object",
+                        properties: {
+                            category: {
+                                type: "string",
+                                description: "Catégorie de produit : all, hygiene, rhume, allergie, bebe ou packs."
+                            },
+                            query: {
+                                type: "string",
+                                description: "Mot-clé de recherche (ex: bébé, rhume, allergie, cuivre, pack)."
+                            }
+                        }
+                    },
+                    execute: async function (args) {
+                        var input = args || {};
+                        var cat = String(input.category || "all").toLowerCase();
+                        var q = String(input.query || "").toLowerCase();
+                        var source = (Array.isArray(window.products) && window.products.length > 0) ? window.products : FALLBACK_CATALOG;
+                        var matches = source.filter(function (p) {
+                            var pCat = String(p.category || "").toLowerCase();
+                            var pName = String(p.name || "").toLowerCase();
+                            var okCat = (cat === "all" || !cat || pCat === cat);
+                            var okQ = (!q || pName.indexOf(q) !== -1 || pCat.indexOf(q) !== -1);
+                            return okCat && okQ;
+                        }).map(function (p) {
+                            return {
+                                id: p.id,
+                                name: p.name,
+                                category: p.category,
+                                price: p.price,
+                                currency: "TND",
+                                url: p.url || ("https://www.sterimar.shop/" + (p.slug || "boutique") + "/")
+                            };
+                        });
+                        return {
+                            content: [{ type: "text", text: JSON.stringify({ count: matches.length, currency: "TND", products: matches }) }]
+                        };
+                    }
+                },
+                {
+                    name: "get_cart",
+                    description: "Consulter le panier actuel du client et le montant total en Dinars Tunisiens (TND).",
+                    inputSchema: {
+                        type: "object",
+                        properties: {}
+                    },
+                    execute: async function () {
+                        var items = Array.isArray(window.cart) ? window.cart : [];
+                        var total = items.reduce(function (sum, it) {
+                            return sum + (Number(it.price || 16) * Number(it.quantity || 1));
+                        }, 0);
+                        return {
+                            content: [{ type: "text", text: JSON.stringify({ count: items.length, totalTND: Number(total.toFixed(2)), currency: "TND", items: items }) }]
+                        };
+                    }
+                },
+                {
+                    name: "get_store_info",
+                    description: "Obtenir les tarifs de livraison (7 TND, gratuit dès 100 TND), délais (24-48h), modes de paiement et coordonnées officielles de Stérimar Tunisie.",
+                    inputSchema: {
+                        type: "object",
+                        properties: {}
+                    },
+                    execute: async function () {
+                        return {
+                            content: [{
+                                type: "text",
+                                text: JSON.stringify({
+                                    store: "Stérimar Tunisie",
+                                    distributor: "Alfa Healthcare Tunisie",
+                                    phone: "+216 29 550 043",
+                                    email: "commercial@sterimar.shop",
+                                    shippingTND: 7.00,
+                                    freeShippingThresholdTND: 100.00,
+                                    deliveryTime: "24-48h partout en Tunisie",
+                                    payment: "Paiement à la livraison (Cash on Delivery)"
+                                })
+                            }]
+                        };
+                    }
+                }
+            ];
+        }
+
+        function registerOnContext(ctx) {
+            if (!ctx || ctx.__sterimarToolsRegistered) return false;
+            var defs = buildTools();
+            if (typeof ctx.registerTool === "function") {
+                for (var i = 0; i < defs.length; i++) {
+                    try { ctx.registerTool(defs[i]); } catch (err) {}
+                }
+                ctx.__sterimarToolsRegistered = true;
+                window.__sterimarWebMCPRegistered = true;
+                return true;
+            }
+            if (typeof ctx.provideContext === "function") {
+                try {
+                    ctx.provideContext({ tools: defs });
+                    ctx.__sterimarToolsRegistered = true;
+                    window.__sterimarWebMCPRegistered = true;
+                    return true;
+                } catch (err2) {}
+            }
+            return false;
+        }
+
+        function registerAllWebMCP() {
+            if (typeof navigator !== "undefined" && navigator.modelContext) {
+                registerOnContext(navigator.modelContext);
+            }
+            if (typeof document !== "undefined" && document.modelContext && (typeof navigator === "undefined" || document.modelContext !== navigator.modelContext)) {
+                registerOnContext(document.modelContext);
+            }
+        }
+
+        window.__sterimarRegisterWebMCP = registerAllWebMCP;
+        registerAllWebMCP();
+        if (typeof document !== "undefined") {
+            document.addEventListener("DOMContentLoaded", registerAllWebMCP);
+        }
+        if (typeof window !== "undefined") {
+            window.addEventListener("load", registerAllWebMCP);
+        }
+    })();
+    </script>
+
     <link rel="preload" href="style.min.css?v=39" as="style">
     <link rel="stylesheet" href="style.min.css?v=39">
     <link rel="icon" href="favicon-32x32.png" sizes="32x32">
@@ -916,6 +1064,17 @@
                             decoding="async" loading="lazy">
                     </a>
                     <p>50 ans d'innovation naturellement efficace pour votre bien-être nasal.</p>
+                    <form action="https://www.sterimar.shop/boutique/" method="get"
+                        toolname="search_sterimar_products"
+                        tooldescription="Rechercher un spray nasal ou pack Stérimar Tunisie par symptôme ou catégorie (hygiène, rhume, nez bouché, allergie, bébé) et afficher les prix en TND."
+                        style="margin: 0.85rem 0; display: flex; gap: 0.4rem; max-width: 280px;">
+                        <input type="search" name="q" placeholder="Rechercher un spray..."
+                            aria-label="Rechercher un produit Stérimar"
+                            toolparamdescription="Mot-clé ou catégorie du spray nasal recherché (ex: hygiène, rhume, allergie, bébé, pack)"
+                            style="flex: 1; min-width: 0; padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #ffffff; font-size: 0.85rem;">
+                        <button type="submit"
+                            style="padding: 0.45rem 0.8rem; border-radius: 8px; border: none; background: #00B8E5; color: #ffffff; font-weight: 600; font-size: 0.85rem; cursor: pointer;">Chercher</button>
+                    </form>
                     <div class="footer-social">
                         <a href="https://www.facebook.com/alfatunisie" target="_blank" rel="noopener noreferrer"
                             aria-label="Facebook" id="social-fb">
@@ -968,7 +1127,7 @@
     </footer>
 
     <script defer src="swiper-bundle.min.js?v=11"></script>
-    <script defer src="app.min.js?v=37"></script>
+    <script defer src="app.min.js?v=38"></script>
 </body>
 
 </html>
