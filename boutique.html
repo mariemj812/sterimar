@@ -31,9 +31,73 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet"></noscript>
-        <!-- Agentic AI Discovery (llms.txt & ai-catalog.json) -->
+    <!-- Agentic AI Discovery (llms.txt, MCP Server Card SEP-1649 & ai-catalog.json) -->
     <link rel="alternate" type="text/markdown" href="https://www.sterimar.shop/llms.txt" title="LLM Documentation">
+    <link rel="mcp-server-card" type="application/json" href="https://www.sterimar.shop/.well-known/mcp/server-card.json" title="MCP Server Card (SEP-1649)">
     <link rel="ai-catalog" type="application/json" href="https://www.sterimar.shop/.well-known/ai-catalog.json" title="AI Capability Manifest">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Product",
+                "name": "Stérimar Hygiène du Nez (100ml)",
+                "image": "https://www.sterimar.shop/wp-content/themes/sterimar/hygiene-adulte.webp",
+                "brand": { "@type": "Brand", "name": "Stérimar" },
+                "offers": { "@type": "Offer", "url": "https://www.sterimar.shop/produit-hygiene-du-nez/", "price": "16.00", "priceCurrency": "TND", "availability": "https://schema.org/InStock" }
+            },
+            {
+                "@type": "Product",
+                "name": "Stérimar Nez sujet aux Rhumes (100ml)",
+                "image": "https://www.sterimar.shop/wp-content/themes/sterimar/cold-adulte.webp",
+                "brand": { "@type": "Brand", "name": "Stérimar" },
+                "offers": { "@type": "Offer", "url": "https://www.sterimar.shop/produit-nez-sujet-aux-rhumes/", "price": "16.00", "priceCurrency": "TND", "availability": "https://schema.org/InStock" }
+            },
+            {
+                "@type": "Product",
+                "name": "Stérimar Nez Bouché (100ml)",
+                "image": "https://www.sterimar.shop/wp-content/themes/sterimar/nez-bouché-adulte.webp",
+                "brand": { "@type": "Brand", "name": "Stérimar" },
+                "offers": { "@type": "Offer", "url": "https://www.sterimar.shop/produit-nez-bouche/", "price": "16.00", "priceCurrency": "TND", "availability": "https://schema.org/InStock" }
+            },
+            {
+                "@type": "Product",
+                "name": "Stérimar Nez Allergique (100ml)",
+                "image": "https://www.sterimar.shop/wp-content/themes/sterimar/allergie.webp",
+                "brand": { "@type": "Brand", "name": "Stérimar" },
+                "offers": { "@type": "Offer", "url": "https://www.sterimar.shop/produit-nez-allergique/", "price": "16.00", "priceCurrency": "TND", "availability": "https://schema.org/InStock" }
+            },
+            {
+                "@type": "Product",
+                "name": "Stérimar Hygiène du Nez Bébé (100ml)",
+                "image": "https://www.sterimar.shop/wp-content/themes/sterimar/hygiene-bébé.webp",
+                "brand": { "@type": "Brand", "name": "Stérimar" },
+                "offers": { "@type": "Offer", "url": "https://www.sterimar.shop/produit-hygiene-du-nez-bebe/", "price": "16.00", "priceCurrency": "TND", "availability": "https://schema.org/InStock" }
+            },
+            {
+                "@type": "Product",
+                "name": "Stérimar Nez Bouché Bébé (100ml)",
+                "image": "https://www.sterimar.shop/wp-content/themes/sterimar/nez-bouché-bébé.webp",
+                "brand": { "@type": "Brand", "name": "Stérimar" },
+                "offers": { "@type": "Offer", "url": "https://www.sterimar.shop/produit-nez-bouche-bebe/", "price": "16.00", "priceCurrency": "TND", "availability": "https://schema.org/InStock" }
+            },
+            {
+                "@type": "Product",
+                "name": "Pack Famille Stérimar (Adulte + Bébé)",
+                "image": "https://www.sterimar.shop/wp-content/themes/sterimar/pack-famille.webp",
+                "brand": { "@type": "Brand", "name": "Stérimar" },
+                "offers": { "@type": "Offer", "url": "https://www.sterimar.shop/produit-pack-famille/", "price": "28.80", "priceCurrency": "TND", "availability": "https://schema.org/InStock" }
+            },
+            {
+                "@type": "Product",
+                "name": "Pack Hiver Serein Stérimar (Trio 3-en-1)",
+                "image": "https://www.sterimar.shop/wp-content/themes/sterimar/pack-hiver-serein.webp",
+                "brand": { "@type": "Brand", "name": "Stérimar" },
+                "offers": { "@type": "Offer", "url": "https://www.sterimar.shop/produit-pack-hiver-serein/", "price": "43.20", "priceCurrency": "TND", "availability": "https://schema.org/InStock" }
+            }
+        ]
+    }
+    </script>
 
     <!-- Preload LCP & CSS -->
     <link rel="preload" as="image" href="cat-banner-all.webp" type="image/webp" fetchpriority="high">

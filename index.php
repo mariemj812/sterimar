@@ -12,8 +12,16 @@
 if (isset($_GET['sterimar_purge_cache']) && $_GET['sterimar_purge_cache'] === 'sterimar2026_purge_secret') {
     status_header(200);
     header('Content-Type: text/plain; charset=UTF-8');
+    header('X-LiteSpeed-Cache-Control: no-cache');
+    if (function_exists('sterimar_sync_agent_htaccess_rules')) {
+        update_option('sterimar_agent_htaccess_ver', '0', true);
+        sterimar_sync_agent_htaccess_rules();
+    }
     if (function_exists('do_action')) {
         do_action('litespeed_purge_all');
+    }
+    if (class_exists('\LiteSpeed\Purge') && method_exists('\LiteSpeed\Purge', 'purge_all')) {
+        \LiteSpeed\Purge::purge_all();
     }
     echo 'PURGED_OK';
     exit;
@@ -320,15 +328,23 @@ $page_file = 'index.html';
 
 // Extract requested path from URL
 $request_uri = isset($_SERVER['REQUEST_URI']) ? trim((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') : '';
-$path_parts = array_values(array_filter(explode('/', $request_uri)));
-$last_part = ! empty($path_parts) ? end($path_parts) : '';
-$candidate_html = '';
-if (! empty($last_part)) {
-    $candidate_html = preg_match('/\.html$/i', $last_part) ? $last_part : $last_part . '.html';
-}
+$resolved_static = function_exists('sterimar_resolve_static_template') ? sterimar_resolve_static_template($request_uri) : '';
 
-// Check for boutique explicitly (supports /boutique/, /boutique, /boutique.html/, /boutique.html, or WooCommerce shop archive)
-if ($last_part === 'boutique' || $last_part === 'boutique.html' || (function_exists('is_shop') && is_shop())) {
+// Check for static template or alias (/boutique/, /pricing/, /about/, /legal/, /privacy/, /terms/, etc.)
+if ((function_exists('is_checkout') && is_checkout()) ||
+    (function_exists('is_cart') && is_cart() && $resolved_static === '') ||
+    (function_exists('is_account_page') && is_account_page())
+) {
+    $is_native_wp = true;
+} elseif ($resolved_static !== '') {
+    $page_file = $resolved_static;
+    $is_native_wp = false;
+    status_header(200);
+    global $wp_query;
+    if (isset($wp_query)) {
+        $wp_query->is_404 = false;
+    }
+} elseif (function_exists('is_shop') && is_shop()) {
     $page_file = 'boutique.html';
     $is_native_wp = false;
     status_header(200);
@@ -336,29 +352,8 @@ if ($last_part === 'boutique' || $last_part === 'boutique.html' || (function_exi
     if (isset($wp_query)) {
         $wp_query->is_404 = false;
     }
-} elseif ((function_exists('is_checkout') && is_checkout()) ||
-    (function_exists('is_cart') && is_cart() && empty($candidate_html)) ||
-    (function_exists('is_account_page') && is_account_page())
-) {
-    $is_native_wp = true;
-} elseif (! empty($candidate_html) && file_exists($theme_dir . '/' . $candidate_html)) {
-    $page_file = $candidate_html;
-    $is_native_wp = false;
-    status_header(200);
-    global $wp_query;
-    if (isset($wp_query)) {
-        $wp_query->is_404 = false;
-    }
-} elseif (empty($last_part)) {
-    $page_file = 'index.html';
-    $is_native_wp = false;
-    status_header(200);
-    global $wp_query;
-    if (isset($wp_query)) {
-        $wp_query->is_404 = false;
-    }
 } else {
-    // Check if this is a known WordPress/WooCommerce native route that should NOT redirect
+    // Check if this is a known WordPress/WooCommerce native route that matched a real query
     $native_slugs = array('panier', 'commander', 'mon-compte', 'wp-admin', 'wp-login.php', 'wp-json', 'wc-api');
     $is_native_route = false;
     foreach ($native_slugs as $ns) {
@@ -371,11 +366,11 @@ if ($last_part === 'boutique' || $last_part === 'boutique.html' || (function_exi
         $is_native_route = true;
     }
 
-    if ($is_native_route) {
+    if ($is_native_route && ! is_404()) {
         $is_native_wp = true;
     } else {
-        // Unknown route -> redirect to homepage
-        wp_safe_redirect(home_url('/'), 302);
+        // Genuine HTTP 404 Not Found for missing pages (AI Agent & SEO compliant)
+        require $theme_dir . '/404.php';
         exit;
     }
 }
@@ -544,6 +539,11 @@ ob_start();
 wp_footer();
 $wp_footer_output = ob_get_clean();
 
+// Strip duplicate AIOSEO title, canonical, and incomplete default Organization schema on static HTML templates (each HTML file defines its own authoritative title, canonical, and rich @graph JSON-LD)
+$wp_head_output = preg_replace('/<title[^>]*>.*?<\/title>/is', '', $wp_head_output);
+$wp_head_output = preg_replace('/<link[^>]*rel=["\']canonical["\'][^>]*\/?>/is', '', $wp_head_output);
+$wp_head_output = preg_replace('/<script[^>]*class=["\'][^"\']*aioseo-schema[^"\']*["\'][^>]*>.*?<\/script>/is', '', $wp_head_output);
+
 // Strip conflicting external chatbot plugin (e.g. Rapls AI Chatbot)
 $wp_head_output = preg_replace('/<link[^>]*href=["\'][^"\']*rapls-ai-chatbot[^"\']*["\'][^>]*\/?>/is', '', $wp_head_output);
 $wp_head_output = preg_replace('/<link[^>]*id=["\']sterimar-style-css["\'][^>]*\/?>/is', '', $wp_head_output);
@@ -649,12 +649,15 @@ $html = preg_replace_callback('/(<a\s+[^>]*?)href=["\']([a-zA-Z0-9_\-]+)(?:\.htm
     if ($slug === 'index') {
         return $prefix . 'href="' . esc_url(trailingslashit($home_url)) . $hash . '"';
     }
-    if (file_exists($theme_dir . '/' . $slug . '.html') || $slug === 'boutique') {
+    if (file_exists($theme_dir . '/' . $slug . '.html') || $slug === 'boutique' || (function_exists('sterimar_resolve_static_template') && sterimar_resolve_static_template($slug) !== '')) {
         return $prefix . 'href="' . esc_url(trailingslashit($home_url) . $slug . '/') . $hash . '"';
     }
     return $matches[0];
 }, $html);
 
-// 7. Output page with browser and edge cache headers
-header('Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+// 7. Output page with RFC 8288 Agent Discovery Link headers, Content-Signal, Vary, and fresh cache control
+if (function_exists('sterimar_emit_agent_discovery_headers')) {
+    sterimar_emit_agent_discovery_headers($page_file);
+}
+header('Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=600');
 echo $html;

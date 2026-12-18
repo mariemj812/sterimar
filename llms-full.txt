@@ -1,0 +1,41 @@
+# Stérimar Tunisie — Documentation Complète Produits, Tarifs & Commandes
+
+> Référence complète destinée aux assistants IA et agents autonomes pour la boutique officielle Stérimar™ Tunisie (`https://www.sterimar.shop/`).
+
+## Identité de l'Entreprise
+
+- **Marque** : Stérimar™ Tunisie (Laboratoires Fumouze / Church & Dwight)
+- **Distribution officielle en Tunisie** : Alfa Healthcare Tunisie
+- **Adresse** : Zone Industrielle Mégrine, 2033 Mégrine, Ben Arous, Tunisie
+- **Téléphone Service Client** : +216 29 550 043
+- **E-mail** : commercial@sterimar.shop
+- **Site officiel** : https://www.sterimar.shop/
+- **Réseaux sociaux officiels** :
+  - Facebook : https://www.facebook.com/alfatunisie
+  - Instagram : https://www.instagram.com/alfa_healthcare_tunisie/
+- **Zone de livraison** : Toute la Tunisie (24 gouvernorats), délai 24h à 48h ouvrées
+- **Frais de livraison** : 7.00 TND (Livraison gratuite dès 100.00 TND d'achat ou avec le Pack Ultime 7 Sprays)
+- **Mode de paiement** : Paiement à la livraison en espèces (Cash on Delivery / COD) en Dinars Tunisiens (TND)
+
+## Grille Tarifaire Complète (Sans connexion requise)
+
+| Produit | Format | Public cible | Formulation | Prix Promo (TND) | Prix Initial (TND) | Disponibilité | URL |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Stérimar Hygiène du Nez | 100 ml | Adulte & Enfant (dès 3 ans) | Isotonique • Oligo-éléments | 16.00 TND | 21.50 TND | En stock | https://www.sterimar.shop/produit-hygiene-du-nez/ |
+| Stérimar Nez sujet aux Rhumes | 100 ml | Adulte & Enfant (dès 3 ans) | Isotonique • Soufre | 16.00 TND | 21.50 TND | En stock | https://www.sterimar.shop/produit-nez-sujet-aux-rhumes/ |
+| Stérimar Nez Bouché | 100 ml | Adulte & Enfant (dès 3 ans) | Hypertonique • Cuivre | 16.00 TND | 21.50 TND | En stock | https://www.sterimar.shop/produit-nez-bouche/ |
+| Stérimar Nez Allergique | 100 ml | Adulte & Enfant (dès 3 ans) | Isotonique • Manganèse | 16.00 TND | 21.50 TND | En stock | https://www.sterimar.shop/produit-nez-allergique/ |
+| Stérimar Hygiène du Nez Bébé | 100 ml | Bébé (0 à 3 ans) | Isotonique • Embout sécurité | 16.00 TND | 21.50 TND | En stock | https://www.sterimar.shop/produit-hygiene-du-nez-bebe/ |
+| Stérimar Nez Bouché Bébé | 100 ml | Bébé (dès 3 mois) | Hypertonique • Cuivre | 16.00 TND | 21.50 TND | En stock | https://www.sterimar.shop/produit-nez-bouche-bebe/ |
+| Pack Famille (Duo) | 2 x 100 ml | Famille (Adulte + Bébé) | Hygiène Adulte + Hygiène Bébé | 28.80 TND | 43.00 TND | En stock | https://www.sterimar.shop/produit-pack-famille/ |
+| Pack Hiver Serein (Trio) | 3 x 100 ml | Famille | Hygiène + Rhumes + Nez Bouché Bébé | 43.20 TND | 64.50 TND | En stock | https://www.sterimar.shop/produit-pack-hiver-serein/ |
+| Pack Ultime 7 Sprays | 7 x 100 ml | Famille complète | Gamme complète (livraison gratuite) | 99.00 TND | 150.50 TND | En stock | https://www.sterimar.shop/offre-speciale/ |
+
+## Serveur MCP (Model Context Protocol — SEP-1649)
+
+- **Server Card** : `https://www.sterimar.shop/.well-known/mcp/server-card.json`
+- **Endpoint Streamable HTTP** : `https://www.sterimar.shop/mcp`
+- **Outils exposés** :
+  - `list_products` : Recherche et liste les sprays nasaux et packs Stérimar avec prix en TND, composition et URL.
+  - `get_product_details` : Retourne la fiche détaillée (indications, posologie, prix, disponibilité) d'un produit Stérimar.
+  - `get_store_info` : Retourne les coordonnées officielles, tarifs de livraison, délais et conditions de vente en Tunisie.

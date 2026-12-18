@@ -1,0 +1,54 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "protocolVersion": "2025-06-18",
+  "name": "sterimar-tunisie-mcp",
+  "title": "Stérimar Tunisie Official Store MCP Server",
+  "description": "Serveur MCP officiel Stérimar Tunisie : consultation du catalogue de sprays nasaux 100% eau de mer, tarifs en dinars tunisiens (TND), packs promotionnels, conseils ORL et informations de livraison partout en Tunisie.",
+  "documentationUrl": "https://www.sterimar.shop/llms.txt",
+  "serverInfo": {
+    "name": "sterimar-tunisie-mcp",
+    "title": "Stérimar Tunisie Official Store MCP Server",
+    "version": "1.0.0",
+    "description": "Serveur MCP officiel de la boutique Stérimar Tunisie (catalogue produits, prix TND et informations de livraison)."
+  },
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://www.sterimar.shop/mcp",
+    "endpoint": "https://www.sterimar.shop/mcp"
+  },
+  "endpoints": {
+    "streamableHttp": "https://www.sterimar.shop/mcp"
+  },
+  "authentication": {
+    "required": false,
+    "type": "none",
+    "schemes": []
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "list_products",
+      "description": "Liste les sprays nasaux et packs Stérimar disponibles en Tunisie avec prix en TND, catégorie et disponibilité."
+    },
+    {
+      "name": "get_product_details",
+      "description": "Retourne la composition, la posologie, le public cible et le prix en TND d'un produit Stérimar."
+    },
+    {
+      "name": "get_store_info",
+      "description": "Retourne les informations sur l'entreprise, le contact client, les frais et délais de livraison en Tunisie."
+    }
+  ]
+}

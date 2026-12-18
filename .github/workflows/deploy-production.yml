@@ -11,48 +11,17 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Clean Non-Theme Files
+      - name: Wait for Hostinger Git Auto-Deploy & Purge LiteSpeed Cache
         run: |
-          rm -rf scratch/ __pycache__/ .github/
-          rm -f *.py *.pyc *.pyo *.log *.bat *.ps1
-          rm -f .gitignore .htaccess wp-config.php preview_exclude.txt
-          echo "Theme files ready for deployment:"
-          ls -la
+          echo "Waiting 12s for Hostinger Git webhook to pull latest commit..."
+          sleep 12
+          PURGE_RES=$(curl -s "https://www.sterimar.shop/?sterimar_purge_cache=sterimar2026_purge_secret" || true)
+          echo "LiteSpeed Cache purge response: $PURGE_RES"
 
-      - name: Deploy to Hostinger WordPress via FTP
-        if: ${{ env.HAS_FTP_PASSWORD == 'true' }}
-        env:
-          HAS_FTP_PASSWORD: ${{ secrets.FTP_PASSWORD != '' }}
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER || '147.93.88.196' }}
-          username: ${{ secrets.FTP_USERNAME || 'u527769684.sterimar.shop' }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./
-          server-dir: ${{ secrets.FTP_REMOTE_PATH || '/public_html/wp-content/themes/sterimar/' }}
-          dangerous-clean-slate: false
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/scratch/**
-            **/__pycache__/**
-            **/*.py
-            **/*.pyc
-            **/*.pyo
-            **/*.mp4
-            **/*.bat
-            **/*.ps1
-            **/.github/**
-            **/.htaccess
-            **/wp-config.php
-
-      - name: Automatically Purge LiteSpeed Cache
+      - name: Verify Live Site & AI Agent Endpoints
         run: |
-          sleep 2
-          curl -s "https://www.sterimar.shop/?sterimar_purge_cache=sterimar2026_purge_secret" || true
-          echo "LiteSpeed Cache successfully purged on WordPress!"
+          HOME_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://www.sterimar.shop/")
+          LLMS_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://www.sterimar.shop/llms.txt")
+          MCP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://www.sterimar.shop/.well-known/mcp/server-card.json")
+          echo "Status codes -> Home: $HOME_CODE | llms.txt: $LLMS_CODE | MCP Server Card: $MCP_CODE"
+          test "$HOME_CODE" = "200"

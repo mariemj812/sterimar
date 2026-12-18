@@ -4,7 +4,7 @@
     "displayName": "Stérimar Tunisie",
     "identifier": "did:web:sterimar.shop",
     "documentationUrl": "https://www.sterimar.shop/llms.txt",
-    "logoUrl": "https://www.sterimar.shop/logo.webp"
+    "logoUrl": "https://www.sterimar.shop/wp-content/themes/sterimar/logo.webp"
   },
   "entries": [
     {
@@ -34,11 +34,11 @@
       ]
     },
     {
-      "identifier": "urn:air:sterimar.shop:service:express-order",
-      "displayName": "Commande Express Stérimar Tunisie",
+      "identifier": "urn:air:sterimar.shop:mcp:server-card",
+      "displayName": "Serveur MCP Officiel Stérimar Tunisie",
       "type": "application/mcp-server-card+json",
-      "url": "https://www.sterimar.shop/offre-speciale/",
-      "description": "Formulaire de commande express avec livraison rapide 24h-48h et paiement à la livraison (COD) partout en Tunisie.",
+      "url": "https://www.sterimar.shop/.well-known/mcp/server-card.json",
+      "description": "Fiche serveur Model Context Protocol (SEP-1649) et point de terminaison Streamable HTTP (/mcp) pour consulter les produits, prix TND et conditions de livraison en Tunisie.",
       "version": "1.0.0",
       "updatedAt": "2026-11-20T10:00:00Z",
       "tags": [

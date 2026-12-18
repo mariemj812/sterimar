@@ -35,34 +35,228 @@
     <script type="application/ld+json">
 {
     "@context": "https://schema.org",
-    "@type": "OnlineStore",
-    "name": "Stérimar Tunisie",
-    "alternateName": "Stérimar™ Tunisie",
-    "url": "https://www.sterimar.shop/",
-    "logo": "https://www.sterimar.shop/logo.webp",
-    "image": "https://www.sterimar.shop/logo.webp",
-    "description": "Découvrez la gamme officielle Stérimar™ en Tunisie : hygiène nasale, rhume, nez bouché, allergies et soins bébé 100% eau de mer naturelle. Livraison rapide 24-48h partout en Tunisie.",
-    "priceRange": "16 DT - 65 DT",
-    "currenciesAccepted": "TND",
-    "paymentAccepted": "Cash on delivery, Paiement à la livraison",
-    "areaServed": {
-        "@type": "Country",
-        "name": "Tunisie"
-    },
-    "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Tunis",
-        "addressCountry": "TN"
-    },
-    "contactPoint": {
-        "@type": "ContactPoint",
-        "telephone": "+216 29 550 043",
-        "contactType": "customer service",
-        "availableLanguage": [
-            "French",
-            "Arabic"
-        ]
-    }
+    "@graph": [
+        {
+            "@type": "Organization",
+            "@id": "https://www.sterimar.shop/#organization",
+            "name": "Stérimar Tunisie",
+            "legalName": "Alfa Healthcare Tunisie — Distribution Officielle Stérimar",
+            "alternateName": "Stérimar™ Tunisie",
+            "url": "https://www.sterimar.shop/",
+            "logo": "https://www.sterimar.shop/wp-content/themes/sterimar/logo.webp",
+            "image": "https://www.sterimar.shop/wp-content/themes/sterimar/logo.webp",
+            "description": "Boutique et distribution officielle Stérimar™ en Tunisie : sprays nasaux 100% eau de mer naturelle de Bretagne pour l'hygiène nasale quotidienne, le rhume, le nez bouché, les allergies et les soins bébé. Livraison rapide 24-48h partout en Tunisie.",
+            "telephone": "+216 29 550 043",
+            "email": "commercial@sterimar.shop",
+            "foundingDate": "1975",
+            "areaServed": {
+                "@type": "Country",
+                "name": "Tunisie"
+            },
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "Zone Industrielle Mégrine",
+                "addressLocality": "Mégrine",
+                "addressRegion": "Ben Arous",
+                "postalCode": "2033",
+                "addressCountry": "TN"
+            },
+            "contactPoint": {
+                "@type": "ContactPoint",
+                "telephone": "+216 29 550 043",
+                "email": "commercial@sterimar.shop",
+                "contactType": "customer service",
+                "areaServed": "TN",
+                "availableLanguage": [
+                    "French",
+                    "Arabic"
+                ]
+            },
+            "sameAs": [
+                "https://www.facebook.com/alfatunisie",
+                "https://www.instagram.com/alfa_healthcare_tunisie/",
+                "https://www.sterimar.com/"
+            ]
+        },
+        {
+            "@type": "LocalBusiness",
+            "@id": "https://www.sterimar.shop/#localbusiness",
+            "name": "Stérimar Tunisie",
+            "alternateName": "Stérimar™ Tunisie",
+            "url": "https://www.sterimar.shop/",
+            "logo": "https://www.sterimar.shop/wp-content/themes/sterimar/logo.webp",
+            "image": "https://www.sterimar.shop/wp-content/themes/sterimar/banner-generale-desktop.webp",
+            "description": "Découvrez la gamme officielle Stérimar™ en Tunisie : hygiène nasale, rhume, nez bouché, allergies et soins bébé 100% eau de mer naturelle. Livraison rapide 24-48h partout en Tunisie.",
+            "telephone": "+216 29 550 043",
+            "email": "commercial@sterimar.shop",
+            "priceRange": "16.00 TND - 99.00 TND",
+            "currenciesAccepted": "TND",
+            "paymentAccepted": "Cash on Delivery",
+            "openingHours": "Mo-Sa 08:30-18:00",
+            "openingHoursSpecification": [
+                {
+                    "@type": "OpeningHoursSpecification",
+                    "dayOfWeek": [
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                        "Saturday"
+                    ],
+                    "opens": "08:30",
+                    "closes": "18:00"
+                }
+            ],
+            "areaServed": {
+                "@type": "Country",
+                "name": "Tunisie"
+            },
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "Zone Industrielle Mégrine",
+                "addressLocality": "Mégrine",
+                "addressRegion": "Ben Arous",
+                "postalCode": "2033",
+                "addressCountry": "TN"
+            },
+            "geo": {
+                "@type": "GeoCoordinates",
+                "latitude": 36.7694,
+                "longitude": 10.2361
+            },
+            "sameAs": [
+                "https://www.facebook.com/alfatunisie",
+                "https://www.instagram.com/alfa_healthcare_tunisie/",
+                "https://www.sterimar.com/"
+            ]
+        },
+        {
+            "@type": "WebSite",
+            "@id": "https://www.sterimar.shop/#website",
+            "url": "https://www.sterimar.shop/",
+            "name": "Stérimar Tunisie",
+            "inLanguage": "fr-TN",
+            "publisher": {
+                "@id": "https://www.sterimar.shop/#organization"
+            }
+        },
+        {
+            "@type": "Product",
+            "name": "Stérimar Hygiène du Nez (100ml)",
+            "sku": "STERIMAR-HYGIENE-100",
+            "image": "https://www.sterimar.shop/wp-content/themes/sterimar/hygiene-adulte.webp",
+            "description": "Spray nasal isotonique 100% eau de mer naturelle enrichi en oligo-éléments marins pour nettoyer, humidifier et protéger la muqueuse nasale dès 3 ans et adulte.",
+            "brand": {
+                "@type": "Brand",
+                "name": "Stérimar"
+            },
+            "offers": {
+                "@type": "Offer",
+                "url": "https://www.sterimar.shop/produit-hygiene-du-nez/",
+                "price": "16.00",
+                "priceCurrency": "TND",
+                "priceValidUntil": "2027-12-31",
+                "itemCondition": "https://schema.org/NewCondition",
+                "availability": "https://schema.org/InStock",
+                "seller": {
+                    "@id": "https://www.sterimar.shop/#organization"
+                }
+            }
+        },
+        {
+            "@type": "Product",
+            "name": "Stérimar Nez Bouché (100ml)",
+            "sku": "STERIMAR-BOUCHE-100",
+            "image": "https://www.sterimar.shop/wp-content/themes/sterimar/nez-bouché-adulte.webp",
+            "description": "Spray nasal hypertonique enrichi en cuivre pour décongestionner rapidement le nez bouché chez l'adulte et l'enfant dès 3 ans.",
+            "brand": {
+                "@type": "Brand",
+                "name": "Stérimar"
+            },
+            "offers": {
+                "@type": "Offer",
+                "url": "https://www.sterimar.shop/produit-nez-bouche/",
+                "price": "16.00",
+                "priceCurrency": "TND",
+                "priceValidUntil": "2027-12-31",
+                "itemCondition": "https://schema.org/NewCondition",
+                "availability": "https://schema.org/InStock",
+                "seller": {
+                    "@id": "https://www.sterimar.shop/#organization"
+                }
+            }
+        },
+        {
+            "@type": "Product",
+            "name": "Stérimar Nez Allergique (100ml)",
+            "sku": "STERIMAR-ALLERGIE-100",
+            "image": "https://www.sterimar.shop/wp-content/themes/sterimar/allergie.webp",
+            "description": "Spray nasal isotonique enrichi en manganèse pour éliminer les allergènes et soulager la rhinite allergique.",
+            "brand": {
+                "@type": "Brand",
+                "name": "Stérimar"
+            },
+            "offers": {
+                "@type": "Offer",
+                "url": "https://www.sterimar.shop/produit-nez-allergique/",
+                "price": "16.00",
+                "priceCurrency": "TND",
+                "priceValidUntil": "2027-12-31",
+                "itemCondition": "https://schema.org/NewCondition",
+                "availability": "https://schema.org/InStock",
+                "seller": {
+                    "@id": "https://www.sterimar.shop/#organization"
+                }
+            }
+        },
+        {
+            "@type": "Product",
+            "name": "Pack Famille Stérimar (Adulte + Bébé)",
+            "sku": "STERIMAR-PACK-FAMILLE",
+            "image": "https://www.sterimar.shop/wp-content/themes/sterimar/pack-famille.webp",
+            "description": "Duo familial : 1x Stérimar Hygiène du Nez Adulte (100ml) + 1x Stérimar Hygiène Bébé Embout Sécurité (100ml) avec 33% de remise.",
+            "brand": {
+                "@type": "Brand",
+                "name": "Stérimar"
+            },
+            "offers": {
+                "@type": "Offer",
+                "url": "https://www.sterimar.shop/produit-pack-famille/",
+                "price": "28.80",
+                "priceCurrency": "TND",
+                "priceValidUntil": "2027-12-31",
+                "itemCondition": "https://schema.org/NewCondition",
+                "availability": "https://schema.org/InStock",
+                "seller": {
+                    "@id": "https://www.sterimar.shop/#organization"
+                }
+            }
+        },
+        {
+            "@type": "Product",
+            "name": "Pack Hiver Serein Stérimar (Trio 3-en-1)",
+            "sku": "STERIMAR-PACK-HIVER",
+            "image": "https://www.sterimar.shop/wp-content/themes/sterimar/pack-hiver-serein.webp",
+            "description": "Trio hivernal : 1x Hygiène Quotidien (100ml) + 1x Nez sujet aux Rhumes (100ml) + 1x Nez Bouché Bébé (100ml) avec 33% de remise.",
+            "brand": {
+                "@type": "Brand",
+                "name": "Stérimar"
+            },
+            "offers": {
+                "@type": "Offer",
+                "url": "https://www.sterimar.shop/produit-pack-hiver-serein/",
+                "price": "43.20",
+                "priceCurrency": "TND",
+                "priceValidUntil": "2027-12-31",
+                "itemCondition": "https://schema.org/NewCondition",
+                "availability": "https://schema.org/InStock",
+                "seller": {
+                    "@id": "https://www.sterimar.shop/#organization"
+                }
+            }
+        }
+    ]
 }
     </script>
     <link rel="preload" as="image" href="banner-generale-mobile.webp" type="image/webp" media="(max-width: 768px)"
@@ -88,8 +282,9 @@
     <noscript>
         <link rel="stylesheet" href="swiper-bundle.min.css?v=11" />
     </noscript>
-    <!-- Agentic AI Discovery (llms.txt, ard.json & ai-catalog.json) -->
+    <!-- Agentic AI Discovery (llms.txt, MCP Server Card SEP-1649, ard.json & ai-catalog.json) -->
     <link rel="alternate" type="text/markdown" href="https://www.sterimar.shop/llms.txt" title="LLM Documentation">
+    <link rel="mcp-server-card" type="application/json" href="https://www.sterimar.shop/.well-known/mcp/server-card.json" title="MCP Server Card (SEP-1649)">
     <link rel="ard" type="application/json" href="https://www.sterimar.shop/.well-known/ard.json" title="Agentic Resource Discovery">
     <link rel="ai-catalog" type="application/json" href="https://www.sterimar.shop/.well-known/ai-catalog.json" title="AI Capability Manifest">
 
@@ -742,10 +937,11 @@
                     <h4>Navigation</h4>
                     <a href="/">Accueil</a>
                     <a href="boutique">Boutique</a>
+                    <a href="/pricing/">Tarifs &amp; Prix</a>
                     <a href="offre-speciale">Offre Spéciale</a>
                     <a href="blog">Blog</a>
-                    <a href="qui-sommes-nous">Qui sommes-nous</a>
-                    <a href="contact">Contact</a>
+                    <a href="/about/">À propos — Qui sommes-nous</a>
+                    <a href="/contact/">Contact</a>
                     <a href="creation-compte">Mon Compte</a>
                     <a href="panier">Panier</a>
                 </div>
@@ -758,10 +954,11 @@
                 </div>
                 <div class="footer-links">
                     <h4>Informations</h4>
-                    <a href="mentions-legales">Mentions légales</a>
-                    <a href="politique-confidentialite">Politique de confidentialité</a>
-                    <a href="conditions-generales">Conditions générales</a>
-                    <a href="contact">Contact</a>
+                    <a href="/legal/">Mentions légales</a>
+                    <a href="/privacy/">Politique de confidentialité</a>
+                    <a href="/terms/">Conditions générales (CGV)</a>
+                    <a href="/about/">À propos</a>
+                    <a href="/contact/">Nous contacter</a>
                 </div>
             </div>
             <div class="footer-bottom">

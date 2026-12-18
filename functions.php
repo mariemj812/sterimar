@@ -457,16 +457,10 @@ add_action( 'init', function() {
 // Prevent WordPress and LiteSpeed Cache from flagging static HTML template routes as 404
 add_filter( 'pre_handle_404', function( $preempt, $wp_query ) {
     $req = isset( $_SERVER['REQUEST_URI'] ) ? trim( (string) parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ), '/' ) : '';
-    $parts = array_values( array_filter( explode( '/', $req ) ) );
-    $last = ! empty( $parts ) ? end( $parts ) : '';
-    if ( ! empty( $last ) ) {
-        $candidate = preg_match( '/\.html$/i', $last ) ? $last : $last . '.html';
-        $theme_dir = get_template_directory();
-        if ( file_exists( $theme_dir . '/' . $candidate ) ) {
-            $wp_query->is_404 = false;
-            status_header( 200 );
-            return true;
-        }
+    if ( function_exists( 'sterimar_resolve_static_template' ) && sterimar_resolve_static_template( $req ) !== '' ) {
+        $wp_query->is_404 = false;
+        status_header( 200 );
+        return true;
     }
     return $preempt;
 }, 10, 2 );
@@ -1526,30 +1520,22 @@ add_action( 'wp_footer', 'sterimar_checkout_client_script', 99 );
  */
 add_action( 'template_redirect', function() {
     $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? trim( (string) parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ), '/' ) : '';
-    $path_parts = array_values( array_filter( explode( '/', $request_uri ) ) );
-    $last_part = ! empty( $path_parts ) ? end( $path_parts ) : '';
-    if ( ! empty( $last_part ) ) {
-        $candidate_html = preg_match( '/\.html$/i', $last_part ) ? $last_part : $last_part . '.html';
-        $theme_dir = get_template_directory();
-        if ( file_exists( $theme_dir . '/' . $candidate_html ) ) {
-            status_header( 200 );
-            global $wp_query;
-            if ( isset( $wp_query ) ) {
-                $wp_query->is_404 = false;
-            }
+    if ( function_exists( 'sterimar_resolve_static_template' ) && sterimar_resolve_static_template( $request_uri ) !== '' ) {
+        status_header( 200 );
+        global $wp_query;
+        if ( isset( $wp_query ) ) {
+            $wp_query->is_404 = false;
         }
     }
 }, 1 );
 
 /**
- * Ensure /boutique/ and WooCommerce Shop archive use index.php to render the custom boutique.html template.
+ * Ensure static HTML routes, aliases (/about/, /legal/, /privacy/, /terms/, /pricing/) and /boutique/ use index.php.
  */
 add_filter( 'template_include', function( $template ) {
     $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? trim( (string) parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ), '/' ) : '';
-    $path_parts = array_values( array_filter( explode( '/', $request_uri ) ) );
-    $last_part = ! empty( $path_parts ) ? end( $path_parts ) : '';
-
-    if ( $last_part === 'boutique' || ( function_exists( 'is_shop' ) && is_shop() ) ) {
+    if ( ( function_exists( 'sterimar_resolve_static_template' ) && $request_uri !== '' && sterimar_resolve_static_template( $request_uri ) !== '' ) ||
+         ( function_exists( 'is_shop' ) && is_shop() ) ) {
         return get_template_directory() . '/index.php';
     }
     return $template;
@@ -1620,5 +1606,805 @@ add_filter( 'woocommerce_product_get_short_description', function( $desc ) {
     }
     return $desc;
 }, 9999 );
+
+/**
+ * ==========================================================================
+ * AI AGENT READINESS & DISCOVERY SUITE (100/100 Compliance)
+ * - SEP-1649 MCP Server Card (/.well-known/mcp/server-card.json) & /mcp JSON-RPC
+ * - llms.txt & llms-full.txt (plain text, well-formed)
+ * - Content-Signal directive in robots.txt & HTTP headers
+ * - RFC 8288 HTTP Link headers on homepage & static templates
+ * - HTTP Content Negotiation for Markdown (Accept: text/markdown & *.md)
+ * - Clean route aliases (/about/, /legal/, /privacy/, /terms/, /pricing/)
+ * - Disable incomplete AIOSEO Organization schema duplicate
+ * ==========================================================================
+ */
+
+// Disable AIOSEO's incomplete default JSON-LD schema so our complete Organization/OnlineStore/Offer @graph is authoritative
+add_filter( 'aioseo_schema_disable', '__return_true', 9999 );
+
+// Prevent WordPress from guessing/301-redirecting 404 URLs or redirecting static template aliases
+add_filter( 'do_redirect_guess_404_permalink', '__return_false', 9999 );
+add_filter( 'redirect_canonical', function( $redirect_url, $requested_url ) {
+    $req = isset( $_SERVER['REQUEST_URI'] ) ? trim( (string) parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ), '/' ) : '';
+    if ( $req !== '' && function_exists( 'sterimar_resolve_static_template' ) && sterimar_resolve_static_template( $req ) !== '' ) {
+        return false;
+    }
+    return $redirect_url;
+}, 9999, 2 );
+
+/**
+ * Resolve a clean request path (trimmed of leading/trailing slashes) to a theme static HTML template filename.
+ * Returns '' if the path does not correspond to a valid static HTML page.
+ *
+ * @param string $clean_path Trimmed URL path without leading/trailing slash.
+ * @return string HTML filename in theme directory, or '' if not matched.
+ */
+function sterimar_resolve_static_template( $clean_path ) {
+    $clean_path = trim( (string) $clean_path, '/' );
+    if ( $clean_path === '' || strtolower( $clean_path ) === 'index' || strtolower( $clean_path ) === 'index.html' ) {
+        return 'index.html';
+    }
+
+    // Only single-segment paths map to static templates (prevents /foo/bar/contact soft-404s)
+    if ( strpos( $clean_path, '/' ) !== false ) {
+        return '';
+    }
+
+    $slug = strtolower( preg_replace( '/\.(html|md)$/i', '', $clean_path ) );
+
+    $alias_map = array(
+        'boutique'                  => 'boutique.html',
+        'pricing'                   => 'boutique.html',
+        'tarifs'                    => 'boutique.html',
+        'about'                     => 'qui-sommes-nous.html',
+        'a-propos'                  => 'qui-sommes-nous.html',
+        'qui-sommes-nous'           => 'qui-sommes-nous.html',
+        'contact'                   => 'contact.html',
+        'legal'                     => 'mentions-legales.html',
+        'mentions-legales'          => 'mentions-legales.html',
+        'privacy'                   => 'politique-confidentialite.html',
+        'privacy-policy'            => 'politique-confidentialite.html',
+        'politique-confidentialite' => 'politique-confidentialite.html',
+        'terms'                     => 'conditions-generales.html',
+        'cgv'                       => 'conditions-generales.html',
+        'conditions-generales'      => 'conditions-generales.html',
+    );
+
+    if ( isset( $alias_map[ $slug ] ) ) {
+        return $alias_map[ $slug ];
+    }
+
+    $theme_dir = get_template_directory();
+    $candidate = $slug . '.html';
+    if ( preg_match( '/^[a-z0-9_\-]+\.html$/', $candidate ) && file_exists( $theme_dir . '/' . $candidate ) ) {
+        return $candidate;
+    }
+
+    return '';
+}
+
+/**
+ * Ensure LiteSpeed Web Server bypasses HTML page cache when an AI agent explicitly sends Accept: text/markdown.
+ */
+function sterimar_sync_agent_htaccess_rules() {
+    if ( ! defined( 'ABSPATH' ) ) {
+        return;
+    }
+    $htaccess_file = ABSPATH . '.htaccess';
+    if ( ! file_exists( $htaccess_file ) || ! is_writable( $htaccess_file ) ) {
+        return;
+    }
+    $current = @file_get_contents( $htaccess_file );
+    if ( $current === false ) {
+        return;
+    }
+    $marker_begin = '# BEGIN SterimarAgentReady';
+    $marker_end   = '# END SterimarAgentReady';
+    $rule_block   = $marker_begin . "\n"
+        . "<IfModule mod_rewrite.c>\n"
+        . "RewriteEngine On\n"
+        . "RewriteCond %{HTTP_ACCEPT} text/x?-?markdown [NC]\n"
+        . "RewriteRule .* - [E=Cache-Control:no-cache]\n"
+        . "</IfModule>\n"
+        . $marker_end . "\n\n";
+
+    if ( strpos( $current, $marker_begin ) !== false ) {
+        if ( get_option( 'sterimar_agent_htaccess_ver' ) === '2' ) {
+            return;
+        }
+        $updated = preg_replace(
+            '/' . preg_quote( $marker_begin, '/' ) . '.*?' . preg_quote( $marker_end, '/' ) . '\s*/s',
+            $rule_block,
+            $current,
+            1
+        );
+    } else {
+        $updated = $rule_block . $current;
+    }
+
+    if ( is_string( $updated ) && $updated !== $current ) {
+        @file_put_contents( $htaccess_file, $updated, LOCK_EX );
+    }
+    update_option( 'sterimar_agent_htaccess_ver', '2', true );
+}
+add_action( 'init', 'sterimar_sync_agent_htaccess_rules', 1 );
+
+/**
+ * Emit RFC 8288 Link, Content-Signal, and Vary headers for HTML pages.
+ *
+ * @param string $page_file Resolved HTML template filename (e.g. 'index.html').
+ */
+function sterimar_emit_agent_discovery_headers( $page_file = 'index.html' ) {
+    if ( headers_sent() ) {
+        return;
+    }
+    $slug   = preg_replace( '/\.html$/i', '', basename( (string) $page_file ) );
+    $md_url = ( $slug === '' || $slug === 'index' )
+        ? 'https://www.sterimar.shop/index.md'
+        : 'https://www.sterimar.shop/' . $slug . '.md';
+
+    header( 'Content-Signal: search=yes, ai-input=yes, ai-train=no' );
+    header( 'Vary: Accept, Accept-Encoding' );
+    header(
+        'Link: <https://www.sterimar.shop/llms.txt>; rel="llms-txt"; type="text/plain", '
+        . '<https://www.sterimar.shop/llms.txt>; rel="service-doc"; type="text/markdown"; title="LLM Documentation", '
+        . '<' . $md_url . '>; rel="alternate"; type="text/markdown"; title="Markdown Representation", '
+        . '<https://www.sterimar.shop/.well-known/mcp/server-card.json>; rel="mcp-server-card"; type="application/json"',
+        false
+    );
+}
+
+/**
+ * Check if the current HTTP request asks for a Markdown representation via Accept header, ?format=markdown, or .md extension.
+ *
+ * @param string $raw_path Raw URL path.
+ * @return bool
+ */
+function sterimar_client_wants_markdown( $raw_path = '' ) {
+    if ( preg_match( '/\.md$/i', (string) $raw_path ) ) {
+        return true;
+    }
+    if ( isset( $_GET['format'] ) && in_array( strtolower( (string) $_GET['format'] ), array( 'markdown', 'md' ), true ) ) {
+        return true;
+    }
+    $accept = isset( $_SERVER['HTTP_ACCEPT'] ) ? strtolower( (string) $_SERVER['HTTP_ACCEPT'] ) : '';
+    if ( $accept === '' || ( strpos( $accept, 'text/markdown' ) === false && strpos( $accept, 'text/x-markdown' ) === false ) ) {
+        return false;
+    }
+
+    $md_q   = 0.0;
+    $html_q = 0.0;
+    $parts  = explode( ',', $accept );
+    foreach ( $parts as $part ) {
+        $segments = explode( ';', trim( $part ) );
+        $mime     = trim( $segments[0] );
+        $q        = 1.0;
+        for ( $i = 1, $len = count( $segments ); $i < $len; $i++ ) {
+            if ( preg_match( '/^q\s*=\s*([0-9.]+)$/', trim( $segments[ $i ] ), $m ) ) {
+                $q = floatval( $m[1] );
+            }
+        }
+        if ( $mime === 'text/markdown' || $mime === 'text/x-markdown' ) {
+            if ( $q > $md_q ) {
+                $md_q = $q;
+            }
+        } elseif ( $mime === 'text/html' || $mime === 'application/xhtml+xml' ) {
+            if ( $q > $html_q ) {
+                $html_q = $q;
+            }
+        }
+    }
+
+    return ( $md_q > 0.0 && $md_q >= $html_q );
+}
+
+/**
+ * Convert a theme static HTML template into a clean, token-efficient Markdown document for AI agents.
+ *
+ * @param string $page_file Template filename in theme directory.
+ * @return string Markdown content.
+ */
+function sterimar_render_template_as_markdown( $page_file ) {
+    $theme_dir = get_template_directory();
+
+    // Rich curated Markdown for the homepage
+    if ( $page_file === 'index.html' ) {
+        return "# Stérimar Tunisie — Sprays Nasaux à l'Eau de Mer 100% Naturelle\n\n"
+            . "> Boutique officielle Stérimar™ en Tunisie : solutions d'eau de mer 100% naturelle puisée en baie de Cancale (Bretagne) pour l'hygiène nasale quotidienne, le rhume, le nez bouché, la rhinite allergique et les soins bébé. Livraison rapide 24-48h partout en Tunisie avec paiement à la livraison (Cash on Delivery).\n\n"
+            . "## Tarifs & Produits Populaires (Sans connexion requise)\n\n"
+            . "- **[Stérimar Hygiène du Nez (100 ml)](https://www.sterimar.shop/produit-hygiene-du-nez/)** — **16.00 TND** *(au lieu de 21.50 TND)* : Spray isotonique enrichi en oligo-éléments marins, dès 3 ans et adulte. En stock.\n"
+            . "- **[Stérimar Nez sujet aux Rhumes (100 ml)](https://www.sterimar.shop/produit-nez-sujet-aux-rhumes/)** — **16.00 TND** *(au lieu de 21.50 TND)* : Spray physiologique enrichi en soufre, prévention hivernale dès 3 ans et adulte. En stock.\n"
+            . "- **[Stérimar Nez Bouché (100 ml)](https://www.sterimar.shop/produit-nez-bouche/)** — **16.00 TND** *(au lieu de 21.50 TND)* : Spray hypertonique enrichi en cuivre, décongestion rapide dès 3 ans et adulte. En stock.\n"
+            . "- **[Stérimar Nez Allergique (100 ml)](https://www.sterimar.shop/produit-nez-allergique/)** — **16.00 TND** *(au lieu de 21.50 TND)* : Spray isotonique enrichi en manganèse, apaise les allergies dès 3 ans et adulte. En stock.\n"
+            . "- **[Stérimar Hygiène du Nez Bébé (100 ml)](https://www.sterimar.shop/produit-hygiene-du-nez-bebe/)** — **16.00 TND** *(au lieu de 21.50 TND)* : Spray isotonique doux avec embout sécurité bébé (0 à 3 ans). En stock.\n"
+            . "- **[Stérimar Nez Bouché Bébé (100 ml)](https://www.sterimar.shop/produit-nez-bouche-bebe/)** — **16.00 TND** *(au lieu de 21.50 TND)* : Spray hypertonique au cuivre avec embout sécurité bébé (dès 3 mois). En stock.\n\n"
+            . "## Packs Promotionnels Famille\n\n"
+            . "- **[Pack Famille Duo (Adulte + Bébé)](https://www.sterimar.shop/produit-pack-famille/)** — **28.80 TND** *(au lieu de 43.00 TND, remise -33%)* : 1x Hygiène du Nez Adulte 100 ml + 1x Hygiène Bébé 100 ml.\n"
+            . "- **[Pack Hiver Serein Trio 3-en-1](https://www.sterimar.shop/produit-pack-hiver-serein/)** — **43.20 TND** *(au lieu de 64.50 TND, remise -33%)* : 1x Hygiène du Nez + 1x Nez sujet aux Rhumes + 1x Nez Bouché Bébé.\n"
+            . "- **[Pack Ultime 7 Sprays — Offre Spéciale](https://www.sterimar.shop/offre-speciale/)** — **99.00 TND** *(livraison gratuite incluse)* : Gamme complète 7 sprays 100 ml.\n\n"
+            . "## Livraison, Paiement & Service Client en Tunisie\n\n"
+            . "- **Frais de livraison** : 7.00 TND partout en Tunisie — **Livraison gratuite dès 100.00 TND d'achat**.\n"
+            . "- **Délai de livraison** : 24h à 48h ouvrées sur les 24 gouvernorats.\n"
+            . "- **Paiement** : Paiement à la livraison en espèces (TND).\n"
+            . "- **Distribution officielle** : Alfa Healthcare Tunisie — Zone Industrielle Mégrine, 2033 Mégrine, Ben Arous, Tunisie.\n"
+            . "- **Téléphone** : +216 29 550 043 | **E-mail** : commercial@sterimar.shop\n\n"
+            . "## Liens Essentiels\n\n"
+            . "- [Boutique & Tarifs](https://www.sterimar.shop/boutique/)\n"
+            . "- [À propos — Qui sommes-nous](https://www.sterimar.shop/about/)\n"
+            . "- [Contact](https://www.sterimar.shop/contact/)\n"
+            . "- [Mentions légales](https://www.sterimar.shop/legal/)\n"
+            . "- [Politique de confidentialité](https://www.sterimar.shop/privacy/)\n"
+            . "- [Conditions générales de vente](https://www.sterimar.shop/terms/)\n"
+            . "- [Documentation LLM (llms.txt)](https://www.sterimar.shop/llms.txt)\n";
+    }
+
+    $full_path = $theme_dir . '/' . $page_file;
+    if ( ! file_exists( $full_path ) ) {
+        return "# Stérimar Tunisie\n";
+    }
+
+    $raw_html = (string) file_get_contents( $full_path );
+    $title    = 'Stérimar Tunisie';
+    $desc     = '';
+    if ( preg_match( '/<title[^>]*>(.*?)<\/title>/is', $raw_html, $tm ) ) {
+        $title = trim( html_entity_decode( wp_strip_all_tags( $tm[1] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+    }
+    if ( preg_match( '/<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']/is', $raw_html, $dm ) ) {
+        $desc = trim( html_entity_decode( $dm[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+    }
+
+    // Extract <main> content if available
+    if ( preg_match( '/<main[^>]*>(.*?)<\/main>/is', $raw_html, $mm ) ) {
+        $body = $mm[1];
+    } elseif ( preg_match( '/<body[^>]*>(.*?)<\/body>/is', $raw_html, $bm ) ) {
+        $body = $bm[1];
+    } else {
+        $body = $raw_html;
+    }
+
+    // Remove scripts, styles, SVGs, nav, hidden modals
+    $body = preg_replace( '/<(script|style|svg|noscript|nav|iframe)[^>]*>.*?<\/\1>/is', '', $body );
+
+    // Convert links to absolute Markdown links
+    $body = preg_replace_callback( '/<a\s+[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)<\/a>/is', function( $m ) {
+        $href = trim( $m[1] );
+        $text = trim( preg_replace( '/\s+/', ' ', html_entity_decode( wp_strip_all_tags( $m[2] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+        if ( $text === '' || strpos( $href, 'javascript:' ) === 0 || $href === '#' ) {
+            return $text;
+        }
+        if ( ! preg_match( '/^(https?:\/\/|mailto:|tel:)/i', $href ) ) {
+            $clean = trim( preg_replace( '/\.html$/i', '', $href ), '/' );
+            $href  = ( $clean === '' || $clean === 'index' )
+                ? 'https://www.sterimar.shop/'
+                : 'https://www.sterimar.shop/' . $clean . '/';
+        }
+        return '[' . $text . '](' . $href . ')';
+    }, $body );
+
+    // Convert headings, lists, paragraphs
+    $body = preg_replace( '/<h1[^>]*>(.*?)<\/h1>/is', "\n\n# $1\n\n", $body );
+    $body = preg_replace( '/<h2[^>]*>(.*?)<\/h2>/is', "\n\n## $1\n\n", $body );
+    $body = preg_replace( '/<h3[^>]*>(.*?)<\/h3>/is', "\n\n### $1\n\n", $body );
+    $body = preg_replace( '/<h4[^>]*>(.*?)<\/h4>/is', "\n\n#### $1\n\n", $body );
+    $body = preg_replace( '/<li[^>]*>(.*?)<\/li>/is', "\n- $1", $body );
+    $body = preg_replace( '/<\/(p|div|section|article|tr)>/i', "\n\n", $body );
+    $body = preg_replace( '/<br\s*\/?>/i', "\n", $body );
+
+    $text = html_entity_decode( wp_strip_all_tags( $body ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+    $lines = explode( "\n", $text );
+    $clean_lines = array();
+    foreach ( $lines as $line ) {
+        $trimmed = trim( preg_replace( '/[ \t]+/', ' ', $line ) );
+        $clean_lines[] = $trimmed;
+    }
+    $md_body = preg_replace( "/\n{3,}/", "\n\n", trim( implode( "\n", $clean_lines ) ) );
+
+    $out = '# ' . $title . "\n\n";
+    if ( $desc !== '' ) {
+        $out .= '> ' . $desc . "\n\n";
+    }
+    if ( stripos( $md_body, '# ' . $title ) === 0 ) {
+        $md_body = trim( substr( $md_body, strlen( '# ' . $title ) ) );
+    }
+    $out .= $md_body . "\n";
+    return $out;
+}
+
+/**
+ * Product catalog dataset shared by the MCP JSON-RPC endpoint.
+ *
+ * @return array
+ */
+function sterimar_get_mcp_catalog_data() {
+    return array(
+        array(
+            'id'            => 'hygiene-du-nez',
+            'wc_id'         => 18,
+            'name'          => 'Stérimar Hygiène du Nez',
+            'volume'        => '100ml',
+            'category'      => 'hygiene',
+            'formulation'   => 'Isotonique • Oligo-éléments marins',
+            'audience'      => 'Adulte & Enfant dès 3 ans',
+            'price'         => 16.00,
+            'regular_price' => 21.50,
+            'currency'      => 'TND',
+            'availability'  => 'in_stock',
+            'url'           => 'https://www.sterimar.shop/produit-hygiene-du-nez/',
+        ),
+        array(
+            'id'            => 'nez-sujet-aux-rhumes',
+            'wc_id'         => 25,
+            'name'          => 'Stérimar Nez sujet aux Rhumes',
+            'volume'        => '100ml',
+            'category'      => 'rhume',
+            'formulation'   => 'Isotonique • Soufre',
+            'audience'      => 'Adulte & Enfant dès 3 ans',
+            'price'         => 16.00,
+            'regular_price' => 21.50,
+            'currency'      => 'TND',
+            'availability'  => 'in_stock',
+            'url'           => 'https://www.sterimar.shop/produit-nez-sujet-aux-rhumes/',
+        ),
+        array(
+            'id'            => 'nez-bouche',
+            'wc_id'         => 36,
+            'name'          => 'Stérimar Nez Bouché',
+            'volume'        => '100ml',
+            'category'      => 'rhume',
+            'formulation'   => 'Hypertonique • Cuivre',
+            'audience'      => 'Adulte & Enfant dès 3 ans',
+            'price'         => 16.00,
+            'regular_price' => 21.50,
+            'currency'      => 'TND',
+            'availability'  => 'in_stock',
+            'url'           => 'https://www.sterimar.shop/produit-nez-bouche/',
+        ),
+        array(
+            'id'            => 'nez-allergique',
+            'wc_id'         => 35,
+            'name'          => 'Stérimar Nez Allergique',
+            'volume'        => '100ml',
+            'category'      => 'allergie',
+            'formulation'   => 'Isotonique • Manganèse',
+            'audience'      => 'Adulte & Enfant dès 3 ans',
+            'price'         => 16.00,
+            'regular_price' => 21.50,
+            'currency'      => 'TND',
+            'availability'  => 'in_stock',
+            'url'           => 'https://www.sterimar.shop/produit-nez-allergique/',
+        ),
+        array(
+            'id'            => 'hygiene-du-nez-bebe',
+            'wc_id'         => 32,
+            'name'          => 'Stérimar Hygiène du Nez Bébé',
+            'volume'        => '100ml',
+            'category'      => 'bebe',
+            'formulation'   => 'Isotonique • Embout sécurité bébé',
+            'audience'      => 'Nourrisson & Bébé de 0 à 3 ans',
+            'price'         => 16.00,
+            'regular_price' => 21.50,
+            'currency'      => 'TND',
+            'availability'  => 'in_stock',
+            'url'           => 'https://www.sterimar.shop/produit-hygiene-du-nez-bebe/',
+        ),
+        array(
+            'id'            => 'nez-bouche-bebe',
+            'wc_id'         => 34,
+            'name'          => 'Stérimar Nez Bouché Bébé',
+            'volume'        => '100ml',
+            'category'      => 'bebe',
+            'formulation'   => 'Hypertonique • Cuivre • Embout sécurité bébé',
+            'audience'      => 'Bébé dès 3 mois à 3 ans',
+            'price'         => 16.00,
+            'regular_price' => 21.50,
+            'currency'      => 'TND',
+            'availability'  => 'in_stock',
+            'url'           => 'https://www.sterimar.shop/produit-nez-bouche-bebe/',
+        ),
+        array(
+            'id'            => 'pack-famille',
+            'wc_id'         => 7,
+            'name'          => 'Pack Famille (Adulte + Bébé)',
+            'volume'        => '2 x 100ml',
+            'category'      => 'packs',
+            'formulation'   => '1x Hygiène du Nez Adulte + 1x Hygiène Bébé',
+            'audience'      => 'Toute la famille',
+            'price'         => 28.80,
+            'regular_price' => 43.00,
+            'currency'      => 'TND',
+            'availability'  => 'in_stock',
+            'url'           => 'https://www.sterimar.shop/produit-pack-famille/',
+        ),
+        array(
+            'id'            => 'pack-hiver-serein',
+            'wc_id'         => 8,
+            'name'          => 'Pack Hiver Serein (Trio 3-en-1)',
+            'volume'        => '3 x 100ml',
+            'category'      => 'packs',
+            'formulation'   => '1x Hygiène du Nez + 1x Nez sujet aux Rhumes + 1x Nez Bouché Bébé',
+            'audience'      => 'Toute la famille',
+            'price'         => 43.20,
+            'regular_price' => 64.50,
+            'currency'      => 'TND',
+            'availability'  => 'in_stock',
+            'url'           => 'https://www.sterimar.shop/produit-pack-hiver-serein/',
+        ),
+        array(
+            'id'            => 'pack-ultime-7-sprays',
+            'wc_id'         => 9,
+            'name'          => 'Pack Ultime 7 Sprays (Livraison Gratuite)',
+            'volume'        => '7 x 100ml',
+            'category'      => 'packs',
+            'formulation'   => 'Gamme complète 7 sprays Stérimar 100ml',
+            'audience'      => 'Toute la famille',
+            'price'         => 99.00,
+            'regular_price' => 150.50,
+            'currency'      => 'TND',
+            'availability'  => 'in_stock',
+            'url'           => 'https://www.sterimar.shop/offre-speciale/',
+        ),
+    );
+}
+
+/**
+ * Handle Streamable-HTTP MCP requests on /mcp (JSON-RPC 2.0).
+ */
+function sterimar_handle_mcp_endpoint() {
+    header( 'Access-Control-Allow-Origin: *' );
+    header( 'Access-Control-Allow-Methods: GET, POST, OPTIONS' );
+    header( 'Access-Control-Allow-Headers: Content-Type, Accept, Authorization, Mcp-Session-Id' );
+    header( 'X-LiteSpeed-Cache-Control: no-cache' );
+    header( 'Cache-Control: no-store, no-cache, must-revalidate' );
+
+    $method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET';
+    if ( $method === 'OPTIONS' ) {
+        status_header( 204 );
+        exit;
+    }
+
+    if ( $method === 'GET' ) {
+        status_header( 200 );
+        header( 'Content-Type: application/json; charset=UTF-8' );
+        $card_file = get_template_directory() . '/mcp-server-card.json';
+        if ( file_exists( $card_file ) ) {
+            echo file_get_contents( $card_file );
+        } else {
+            echo wp_json_encode( array( 'name' => 'sterimar-tunisie-mcp', 'version' => '1.0.0' ) );
+        }
+        exit;
+    }
+
+    status_header( 200 );
+    header( 'Content-Type: application/json; charset=UTF-8' );
+
+    $raw_body = (string) file_get_contents( 'php://input' );
+    $payload  = json_decode( $raw_body, true );
+    if ( ! is_array( $payload ) || empty( $payload['method'] ) ) {
+        echo wp_json_encode( array(
+            'jsonrpc' => '2.0',
+            'id'      => isset( $payload['id'] ) ? $payload['id'] : null,
+            'error'   => array( 'code' => -32600, 'message' => 'Invalid JSON-RPC request' ),
+        ) );
+        exit;
+    }
+
+    $rpc_method = (string) $payload['method'];
+    $rpc_id     = isset( $payload['id'] ) ? $payload['id'] : null;
+    $params     = isset( $payload['params'] ) && is_array( $payload['params'] ) ? $payload['params'] : array();
+
+    if ( strpos( $rpc_method, 'notifications/' ) === 0 ) {
+        status_header( 202 );
+        exit;
+    }
+
+    switch ( $rpc_method ) {
+        case 'initialize':
+            $result = array(
+                'protocolVersion' => '2025-06-18',
+                'capabilities'    => array(
+                    'tools'     => array( 'listChanged' => false ),
+                    'resources' => array( 'subscribe' => false, 'listChanged' => false ),
+                    'prompts'   => array( 'listChanged' => false ),
+                ),
+                'serverInfo'      => array(
+                    'name'    => 'sterimar-tunisie-mcp',
+                    'title'   => 'Stérimar Tunisie Official Store MCP Server',
+                    'version' => '1.0.0',
+                ),
+            );
+            break;
+
+        case 'ping':
+            $result = new stdClass();
+            break;
+
+        case 'tools/list':
+            $result = array(
+                'tools' => array(
+                    array(
+                        'name'        => 'list_products',
+                        'description' => 'Liste les sprays nasaux et packs Stérimar disponibles en Tunisie avec leurs prix en TND.',
+                        'inputSchema' => array(
+                            'type'       => 'object',
+                            'properties' => array(
+                                'category' => array(
+                                    'type'        => 'string',
+                                    'description' => 'Catégorie optionnelle : all, hygiene, rhume, allergie, bebe, packs',
+                                ),
+                            ),
+                        ),
+                    ),
+                    array(
+                        'name'        => 'get_product_details',
+                        'description' => 'Retourne les détails, prix TND et lien de commande pour un produit Stérimar.',
+                        'inputSchema' => array(
+                            'type'       => 'object',
+                            'properties' => array(
+                                'id' => array( 'type' => 'string', 'description' => 'Identifiant produit (ex: hygiene-du-nez, pack-famille)' ),
+                            ),
+                            'required'   => array( 'id' ),
+                        ),
+                    ),
+                    array(
+                        'name'        => 'get_store_info',
+                        'description' => 'Retourne les coordonnées officielles Stérimar Tunisie, frais et délais de livraison.',
+                        'inputSchema' => array(
+                            'type'       => 'object',
+                            'properties' => new stdClass(),
+                        ),
+                    ),
+                ),
+            );
+            break;
+
+        case 'tools/call':
+            $tool_name = isset( $params['name'] ) ? (string) $params['name'] : '';
+            $args      = isset( $params['arguments'] ) && is_array( $params['arguments'] ) ? $params['arguments'] : array();
+            $catalog   = sterimar_get_mcp_catalog_data();
+
+            if ( $tool_name === 'list_products' ) {
+                $cat = isset( $args['category'] ) ? strtolower( trim( (string) $args['category'] ) ) : 'all';
+                if ( $cat !== '' && $cat !== 'all' ) {
+                    $catalog = array_values( array_filter( $catalog, function( $p ) use ( $cat ) {
+                        return $p['category'] === $cat;
+                    } ) );
+                }
+                $result = array(
+                    'content' => array(
+                        array( 'type' => 'text', 'text' => wp_json_encode( $catalog, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) ),
+                    ),
+                );
+            } elseif ( $tool_name === 'get_product_details' ) {
+                $pid   = isset( $args['id'] ) ? strtolower( trim( (string) $args['id'] ) ) : '';
+                $found = null;
+                foreach ( $catalog as $p ) {
+                    if ( $p['id'] === $pid || stripos( $p['name'], $pid ) !== false ) {
+                        $found = $p;
+                        break;
+                    }
+                }
+                $result = array(
+                    'content' => array(
+                        array(
+                            'type' => 'text',
+                            'text' => $found
+                                ? wp_json_encode( $found, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT )
+                                : 'Produit introuvable. Utilisez list_products pour voir tous les identifiants.',
+                        ),
+                    ),
+                );
+            } else {
+                $store_info = array(
+                    'name'          => 'Stérimar Tunisie',
+                    'legalName'     => 'Alfa Healthcare Tunisie',
+                    'url'           => 'https://www.sterimar.shop/',
+                    'telephone'     => '+216 29 550 043',
+                    'email'         => 'commercial@sterimar.shop',
+                    'address'       => 'Zone Industrielle Mégrine, 2033 Mégrine, Ben Arous, Tunisie',
+                    'currency'      => 'TND',
+                    'shippingFee'   => 7.00,
+                    'freeShipping'  => 100.00,
+                    'deliveryDelay' => '24-48h ouvrées partout en Tunisie',
+                    'paymentMethod' => 'Paiement à la livraison (Cash on Delivery)',
+                );
+                $result = array(
+                    'content' => array(
+                        array( 'type' => 'text', 'text' => wp_json_encode( $store_info, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) ),
+                    ),
+                );
+            }
+            break;
+
+        case 'resources/list':
+            $result = array(
+                'resources' => array(
+                    array(
+                        'uri'         => 'https://www.sterimar.shop/llms.txt',
+                        'name'        => 'Stérimar Tunisie LLM Index',
+                        'description' => 'Résumé structuré de la boutique, des produits et des liens essentiels.',
+                        'mimeType'    => 'text/plain',
+                    ),
+                    array(
+                        'uri'         => 'https://www.sterimar.shop/llms-full.txt',
+                        'name'        => 'Stérimar Tunisie Full Catalog & Pricing',
+                        'description' => 'Grille tarifaire complète en TND, compositions et informations de livraison.',
+                        'mimeType'    => 'text/plain',
+                    ),
+                ),
+            );
+            break;
+
+        case 'resources/read':
+            $uri  = isset( $params['uri'] ) ? (string) $params['uri'] : 'https://www.sterimar.shop/llms.txt';
+            $file = ( strpos( $uri, 'llms-full' ) !== false ) ? 'llms-full.txt' : 'llms.txt';
+            $text = file_exists( get_template_directory() . '/' . $file )
+                ? (string) file_get_contents( get_template_directory() . '/' . $file )
+                : '';
+            $result = array(
+                'contents' => array(
+                    array(
+                        'uri'      => $uri,
+                        'mimeType' => 'text/plain',
+                        'text'     => $text,
+                    ),
+                ),
+            );
+            break;
+
+        case 'prompts/list':
+            $result = array( 'prompts' => array() );
+            break;
+
+        default:
+            echo wp_json_encode( array(
+                'jsonrpc' => '2.0',
+                'id'      => $rpc_id,
+                'error'   => array( 'code' => -32601, 'message' => 'Method not found: ' . $rpc_method ),
+            ) );
+            exit;
+    }
+
+    echo wp_json_encode( array(
+        'jsonrpc' => '2.0',
+        'id'      => $rpc_id,
+        'result'  => $result,
+    ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+    exit;
+}
+
+/**
+ * Filter WordPress dynamic robots.txt output to always include Content-Signal and AI discovery directives.
+ */
+add_filter( 'robots_txt', function( $output, $public ) {
+    $robots_file = get_template_directory() . '/robots.txt';
+    if ( file_exists( $robots_file ) ) {
+        return (string) file_get_contents( $robots_file );
+    }
+    return "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\nSitemap: https://www.sterimar.shop/sitemap.xml\n";
+}, 999999, 2 );
+
+/**
+ * Primary early router for AI Agent endpoints, robots.txt, llms.txt, SEP-1649 MCP Server Card, and Markdown content negotiation.
+ */
+function sterimar_agent_readiness_router() {
+    if ( is_admin() || defined( 'DOING_AJAX' ) || defined( 'DOING_CRON' ) ) {
+        return;
+    }
+
+    $raw_path   = isset( $_SERVER['REQUEST_URI'] ) ? (string) parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ) : '/';
+    $clean_path = trim( $raw_path, '/' );
+    $lower_path = strtolower( $clean_path );
+    $theme_dir  = get_template_directory();
+
+    // 1. robots.txt with Content-Signal
+    if ( $lower_path === 'robots.txt' ) {
+        status_header( 200 );
+        header( 'Content-Type: text/plain; charset=UTF-8' );
+        header( 'Content-Signal: search=yes, ai-input=yes, ai-train=no' );
+        header( 'Cache-Control: public, max-age=300' );
+        echo file_get_contents( $theme_dir . '/robots.txt' );
+        exit;
+    }
+
+    // 2. llms.txt and llms-full.txt (plain text)
+    if ( $lower_path === 'llms.txt' || $lower_path === '.well-known/llms.txt' ) {
+        status_header( 200 );
+        header( 'Content-Type: text/plain; charset=UTF-8' );
+        header( 'Content-Signal: search=yes, ai-input=yes, ai-train=no' );
+        header( 'Access-Control-Allow-Origin: *' );
+        header( 'Cache-Control: public, max-age=300' );
+        echo file_get_contents( $theme_dir . '/llms.txt' );
+        exit;
+    }
+
+    if ( $lower_path === 'llms-full.txt' || $lower_path === '.well-known/llms-full.txt' ) {
+        status_header( 200 );
+        header( 'Content-Type: text/plain; charset=UTF-8' );
+        header( 'Content-Signal: search=yes, ai-input=yes, ai-train=no' );
+        header( 'Access-Control-Allow-Origin: *' );
+        header( 'Cache-Control: public, max-age=300' );
+        echo file_get_contents( $theme_dir . '/llms-full.txt' );
+        exit;
+    }
+
+    // 3. SEP-1649 MCP Server Card (/.well-known/mcp/server-card.json & /.well-known/mcp.json)
+    if ( $lower_path === '.well-known/mcp/server-card.json' || $lower_path === '.well-known/mcp.json' ) {
+        if ( isset( $_SERVER['REQUEST_METHOD'] ) && strtoupper( $_SERVER['REQUEST_METHOD'] ) === 'OPTIONS' ) {
+            header( 'Access-Control-Allow-Origin: *' );
+            header( 'Access-Control-Allow-Methods: GET, HEAD, OPTIONS' );
+            status_header( 204 );
+            exit;
+        }
+        status_header( 200 );
+        header( 'Content-Type: application/json; charset=UTF-8' );
+        header( 'Content-Signal: search=yes, ai-input=yes, ai-train=no' );
+        header( 'Access-Control-Allow-Origin: *' );
+        header( 'Cache-Control: public, max-age=300' );
+        echo file_get_contents( $theme_dir . '/mcp-server-card.json' );
+        exit;
+    }
+
+    // 4. /.well-known/ai-catalog.json and /.well-known/ard.json
+    if ( $lower_path === '.well-known/ai-catalog.json' || $lower_path === 'ai-catalog.json' ) {
+        status_header( 200 );
+        header( 'Content-Type: application/json; charset=UTF-8' );
+        header( 'Access-Control-Allow-Origin: *' );
+        header( 'Cache-Control: public, max-age=300' );
+        echo file_get_contents( $theme_dir . '/ai-catalog.json' );
+        exit;
+    }
+
+    if ( $lower_path === '.well-known/ard.json' || $lower_path === 'ard.json' ) {
+        status_header( 200 );
+        header( 'Content-Type: application/json; charset=UTF-8' );
+        header( 'Access-Control-Allow-Origin: *' );
+        header( 'Cache-Control: public, max-age=300' );
+        echo file_get_contents( $theme_dir . '/ard.json' );
+        exit;
+    }
+
+    // 5. Live MCP Streamable-HTTP Endpoint (/mcp)
+    if ( $lower_path === 'mcp' ) {
+        sterimar_handle_mcp_endpoint();
+    }
+
+    // 6. On-demand Markdown representation (Accept: text/markdown, ?format=markdown, or *.md)
+    if ( sterimar_client_wants_markdown( $raw_path ) ) {
+        // Do not hijack POST submissions (checkout/contact/orders)
+        $req_method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET';
+        if ( $req_method !== 'GET' && $req_method !== 'HEAD' ) {
+            return;
+        }
+
+        $resolved_html = sterimar_resolve_static_template( $clean_path );
+        if ( $resolved_html !== '' ) {
+            $md = sterimar_render_template_as_markdown( $resolved_html );
+            $approx_tokens = max( 1, (int) ceil( strlen( $md ) / 4 ) );
+            status_header( 200 );
+            header( 'Content-Type: text/markdown; charset=UTF-8' );
+            header( 'Content-Signal: search=yes, ai-input=yes, ai-train=no' );
+            header( 'Vary: Accept, Accept-Encoding' );
+            header( 'x-markdown-tokens: ' . $approx_tokens );
+            header( 'X-LiteSpeed-Cache-Control: no-cache' );
+            header( 'Cache-Control: public, max-age=300' );
+            sterimar_emit_agent_discovery_headers( $resolved_html );
+            echo $md;
+            exit;
+        }
+
+        // If client explicitly requested a non-existent *.md path, return a genuine 404 in Markdown
+        if ( preg_match( '/\.md$/i', $raw_path ) ) {
+            status_header( 404 );
+            header( 'Content-Type: text/markdown; charset=UTF-8' );
+            header( 'X-LiteSpeed-Cache-Control: no-cache' );
+            header( 'Cache-Control: no-store, no-cache, must-revalidate' );
+            echo "# 404 — Page introuvable\n\nLa ressource demandée n'existe pas sur [Stérimar Tunisie](https://www.sterimar.shop/).\n";
+            exit;
+        }
+    }
+}
+add_action( 'init', 'sterimar_agent_readiness_router', 0 );
+
 
 
